@@ -382,13 +382,31 @@ function createCustomFieldRow(key = '', val = '') {
 
 // Action handlers
 async function handleFillProfile() {
+  const settings = await chrome.storage.local.get(['name', 'enrollment', 'custom_fields']);
+  const hasCustom = settings.custom_fields && settings.custom_fields.some(f => f.key && f.value);
+  if (!settings.name && !settings.enrollment && !hasCustom) {
+    showStatus('Profile Empty', 'error');
+    updateFooterMessage('Please enter your details in the Profile tab first.');
+    const profileTabBtn = document.querySelector('.tab-btn[data-tab="profile"]');
+    if (profileTabBtn) profileTabBtn.click();
+    return;
+  }
+
   showStatus('Filling profile...', 'loading');
   const response = await sendMessageToActiveTab({ action: 'fill_profile' });
   if (response && response.success) {
-    showStatus('Profile Filled', 'success');
-    updateFooterMessage(`Successfully filled ${response.filledCount} fields.`);
+    if (response.filledCount > 0) {
+      showStatus('Profile Filled', 'success');
+      updateFooterMessage(`Successfully filled ${response.filledCount} fields.`);
+    } else {
+      showStatus('No Fields Matched', 'error');
+      updateFooterMessage('No matching profile inputs (Name, Roll No) detected on this page.');
+    }
   } else {
     showStatus('Fill Failed', 'error');
+    if (response && response.error) {
+      updateFooterMessage(response.error);
+    }
   }
 }
 
@@ -427,9 +445,12 @@ async function handleClearForm() {
   const response = await sendMessageToActiveTab({ action: 'clear_form' });
   if (response && response.success) {
     showStatus('Ready', 'success');
-    updateFooterMessage('Form elements cleared.');
+    updateFooterMessage(response.clearedCount > 0 ? `Cleared ${response.clearedCount} form elements.` : 'Form elements cleared.');
   } else {
     showStatus('Clear Failed', 'error');
+    if (response && response.error) {
+      updateFooterMessage(response.error);
+    }
   }
 }
 
@@ -453,7 +474,7 @@ async function sendMessageToActiveTab(message) {
     }
     
     // Check for restricted URLs
-    if (tab.url.startsWith('chrome://') || tab.url.startsWith('edge://') || tab.url.startsWith('https://chromewebstore.google.com') || tab.url.startsWith('https://microsoftedge.microsoft.com') || tab.url.startsWith('about:')) {
+    if (!tab.url || tab.url.startsWith('chrome://') || tab.url.startsWith('edge://') || tab.url.startsWith('https://chromewebstore.google.com') || tab.url.startsWith('https://microsoftedge.microsoft.com') || tab.url.startsWith('about:')) {
       showStatus('Protected Page', 'error');
       updateFooterMessage('Extensions cannot run on internal browser system pages.');
       return null;

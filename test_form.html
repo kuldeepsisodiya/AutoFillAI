@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoFillAI - Microsoft Edge Certification Test Form</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --primary: #06b6d4;
+      --accent: #3b82f6;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 30px 15px;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+    .header {
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .instructions-box {
+      background: rgba(59, 130, 246, 0.08);
+      border-left: 4px solid var(--accent);
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-bottom: 28px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+    .instructions-box ol {
+      margin-left: 20px;
+      margin-top: 6px;
+    }
+    .instructions-box li {
+      margin-bottom: 4px;
+    }
+    fieldset {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 24px;
+    }
+    legend {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--primary);
+      padding: 0 8px;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+    label.field-label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+    input[type="text"], input[type="email"], select, textarea {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus, input[type="email"]:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+    .options-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      background: #0f172a;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .option-label:hover {
+      background: #172554;
+      border-color: #3b82f6;
+    }
+    .option-label input[type="radio"], .option-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .btn-submit {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: opacity 0.2s;
+    }
+    .btn-submit:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="badge">Official Test Suite</span>
+      <h1>AutoFillAI Demonstration & Certification Form</h1>
+      <p class="subtitle">Use this interactive form to test AutoFillAI's profile autofill and AI question answering capabilities.</p>
+    </div>
+
+    <div class="instructions-box">
+      <strong>How to test with the extension:</strong>
+      <ol>
+        <li><strong>Profile Autofill:</strong> Open AutoFillAI popup &rarr; go to <em>Profile</em> tab &rarr; enter Full Name and Enrollment Number &rarr; click <em>Autofill Profile</em> in Actions tab.</li>
+        <li><strong>AI Question Solver:</strong> Open AutoFillAI popup &rarr; ensure API key is entered in <em>AI Settings</em> &rarr; click <em>Solve & Autofill Questions</em>.</li>
+        <li><strong>Form Control:</strong> Click <em>Clear Form</em> in the Actions tab to reset all inputs.</li>
+      </ol>
+    </div>
+
+    <form id="certification-test-form" onsubmit="event.preventDefault(); alert('Test Form successfully submitted!');">
+      <!-- Section 1: Personal Profile Fields -->
+      <fieldset>
+        <legend>1. Personal Information</legend>
+        
+        <div class="form-group">
+          <label class="field-label" for="input-full-name">Full Name</label>
+          <input type="text" id="input-full-name" name="name" placeholder="e.g. John Doe" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="input-enrollment-number">Enrollment / Roll Number</label>
+          <input type="text" id="input-enrollment-number" name="enrollment" placeholder="e.g. ENR2026-98765" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="input-email-address">Email Address</label>
+          <input type="email" id="input-email-address" name="email" placeholder="e.g. student@university.edu" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="input-department">Department / Major</label>
+          <input type="text" id="input-department" name="department" placeholder="e.g. Computer Science" autocomplete="off">
+        </div>
+      </fieldset>
+
+      <!-- Section 2: Quiz & Academic Questions -->
+      <fieldset>
+        <legend>2. Knowledge & Quiz Questions</legend>
+
+        <!-- Question 1: Single Choice Radio -->
+        <div class="form-group">
+          <label class="field-label" id="q1-label">Question 1: What is the capital city of France?</label>
+          <div class="options-group" role="radiogroup" aria-labelledby="q1-label">
+            <label class="option-label">
+              <input type="radio" name="capital_france" value="London">
+              <span>London</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="capital_france" value="Berlin">
+              <span>Berlin</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="capital_france" value="Paris">
+              <span>Paris</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="capital_france" value="Madrid">
+              <span>Madrid</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Question 2: Single Choice Radio -->
+        <div class="form-group" style="margin-top: 24px;">
+          <label class="field-label" id="q2-label">Question 2: Which computer component executes instructions and performs mathematical calculations?</label>
+          <div class="options-group" role="radiogroup" aria-labelledby="q2-label">
+            <label class="option-label">
+              <input type="radio" name="cpu_component" value="Central Processing Unit (CPU)">
+              <span>Central Processing Unit (CPU)</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="cpu_component" value="Random Access Memory (RAM)">
+              <span>Random Access Memory (RAM)</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="cpu_component" value="Power Supply Unit (PSU)">
+              <span>Power Supply Unit (PSU)</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="cpu_component" value="Hard Disk Drive (HDD)">
+              <span>Hard Disk Drive (HDD)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Question 3: Multiple Choice Checkboxes -->
+        <div class="form-group" style="margin-top: 24px;">
+          <label class="field-label" id="q3-label">Question 3: Which of the following are high-level programming languages? (Select all that apply)</label>
+          <div class="options-group" role="group" aria-labelledby="q3-label">
+            <label class="option-label">
+              <input type="checkbox" name="languages" value="Python">
+              <span>Python</span>
+            </label>
+            <label class="option-label">
+              <input type="checkbox" name="languages" value="JavaScript">
+              <span>JavaScript</span>
+            </label>
+            <label class="option-label">
+              <input type="checkbox" name="languages" value="HTML">
+              <span>HTML</span>
+            </label>
+            <label class="option-label">
+              <input type="checkbox" name="languages" value="CSS">
+              <span>CSS</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Question 4: Dropdown / Select -->
+        <div class="form-group" style="margin-top: 24px;">
+          <label class="field-label" for="select-protocol">Question 4: Which networking protocol is primarily used for transferring encrypted web pages?</label>
+          <select id="select-protocol" name="network_protocol">
+            <option value="">-- Please select an option --</option>
+            <option value="FTP">FTP (File Transfer Protocol)</option>
+            <option value="HTTPS">HTTPS (Hypertext Transfer Protocol Secure)</option>
+            <option value="SMTP">SMTP (Simple Mail Transfer Protocol)</option>
+            <option value="SSH">SSH (Secure Shell)</option>
+          </select>
+        </div>
+
+        <!-- Question 5: Textarea Short Answer -->
+        <div class="form-group" style="margin-top: 24px;">
+          <label class="field-label" for="textarea-os">Question 5: Briefly state the primary purpose of an Operating System in computer hardware:</label>
+          <textarea id="textarea-os" name="os_definition" rows="3" placeholder="Write or let AI generate the explanation..."></textarea>
+        </div>
+      </fieldset>
+
+      <button type="submit" class="btn-submit">Submit Completed Form</button>
+    </form>
+  </div>
+</body>
+</html>
+
