@@ -1,7 +1,32 @@
 /* ==========================================================================
    AutoFillAI – Precision-Craft Interface
-   Design: ibelick/ui-skills baseline · Ink Dark · Apple SF Pro
+   Design: ibelick/ui-skills baseline · Ink Dark · Inter
    ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Bundled Font: Inter (Rasmus Andersson) – 400 · 500 · 600
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/Inter-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/Inter-Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/Inter-SemiBold.woff2") format("woff2");
+}
 
 /* --------------------------------------------------------------------------
    Design Tokens
@@ -54,9 +79,9 @@
   --error-subtle:   rgba(239, 68, 68, 0.08);
   --error-border:   rgba(239, 68, 68, 0.20);
 
-  /* Typography – Apple SF Pro, medium + semibold only */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display",
-               "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* Typography – Inter, consistent everywhere */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont,
+               "Helvetica Neue", Helvetica, Arial, sans-serif;
 
   /* Elevation */
   --shadow-xs:   0 1px 2px rgba(0, 0, 0, 0.40);
