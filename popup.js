@@ -581,8 +581,12 @@ async function handleApplyImport() {
     customProviders.push(newProviderEntry);
     providersConfig[newId] = { ...newProviderEntry };
 
+    // IMPORTANT: Never overwrite the user's existing solver prompt.
+    // The imported config's "instructions" field is stored on the provider
+    // slot only as a suggestion — the global solver prompt stays untouched.
     if (config.instructions) {
-      inputInstructions.value = String(config.instructions).trim();
+      newProviderEntry.instructions = String(config.instructions).trim();
+      providersConfig[newId].instructions = newProviderEntry.instructions;
     }
 
     // Switch to the newly imported provider
@@ -590,15 +594,15 @@ async function handleApplyImport() {
     rebuildProviderDropdown(newId);
     loadProviderSlot(newId);
 
-    // Save to storage
+    // Save to storage — do NOT include "instructions" here; that field
+    // is owned by the user's solver prompt, not the provider import.
     await chrome.storage.local.set({
       api_provider: newId,
       providers_config: providersConfig,
       custom_providers: customProviders,
       api_url: newProviderEntry.api_url,
       api_key: newProviderEntry.api_key,
-      custom_model: newProviderEntry.model,
-      instructions: inputInstructions.value.trim()
+      custom_model: newProviderEntry.model
     });
 
     showStatus('Provider Imported', 'success');
