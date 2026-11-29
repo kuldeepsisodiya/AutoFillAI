@@ -136,6 +136,10 @@ const BUILTIN_PROVIDERS = {
   }
 };
 
+const DEFAULT_SOLVER_PROMPT = `You are an expert professor in Electronics and Communication Engineering.
+Analyze and solve each quiz question based on standard B.Tech ECE curriculum concepts (e.g. mobile networks, cellular communication, signals & systems, embedded systems, microprocessors).
+Be highly accurate, select the most academically correct option, and write precise, correct text answers.`;
+
 // Template prompt for generating custom provider config with AI
 const AI_PROVIDER_SETUP_PROMPT = `Generate an API provider JSON configuration for the AutoFillAI browser extension. The extension connects to any OpenAI-compatible endpoint or Google Gemini.
 Target Provider: [Specify Provider Name, e.g. DeepSeek, OpenRouter, Groq, Together, Ollama, LM Studio, vLLM]
@@ -145,8 +149,7 @@ Return ONLY a valid JSON object matching this schema:
   "name": "Provider Name",
   "api_provider": "custom",
   "api_url": "https://api.example.com/v1",
-  "model": "exact-model-identifier",
-  "instructions": "You are an expert tutor. Answer accurately."
+  "model": "exact-model-identifier"
 }`;
 
 // Application State
@@ -455,8 +458,12 @@ async function loadSettings() {
       createCustomFieldRow(field.key, field.value);
     });
 
-    // 2. Custom Solver Instructions
-    inputInstructions.value = settings.instructions || `You are an expert tutor. Analyze each question in context and select the most accurate answer.`;
+    // 2. Custom Solver Instructions (shared across all API providers)
+    const genericFallback = 'You are an expert tutor. Analyze each question in context and select the most accurate answer.';
+    const savedInstructions = (settings.instructions || '').trim();
+    inputInstructions.value = (!savedInstructions || savedInstructions === genericFallback)
+      ? DEFAULT_SOLVER_PROMPT
+      : settings.instructions;
 
     // 3. Providers State
     customProviders = settings.custom_providers || [];
