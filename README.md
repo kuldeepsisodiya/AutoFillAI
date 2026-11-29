@@ -13,7 +13,7 @@
 
   <br />
 
-  <img src="store_assets/large_promotional_tile.png" alt="AutoFillAI Banner" width="100%" style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);" />
+  <img src="store_assets/promotional_banner.png" alt="AutoFillAI Banner" width="100%" style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);" />
 
 </div>
 
