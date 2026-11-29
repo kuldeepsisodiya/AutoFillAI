@@ -183,6 +183,24 @@ async function handleGeminiCall({ questions, model, instructions, profile }) {
     throw new Error(`${providerName} API Key is missing. Please enter your API key in AI Settings.`);
   }
 
+  // Key pool for rotation (for Ollama or Apple FM, a blank key is sufficient)
+  const keyPool = apiKeys.length > 0 ? apiKeys : [''];
+  let currentKeyIndex = (storage.active_key_index || 0) % keyPool.length;
+
+  // Construct user profile context text if present
+  let profileText = '';
+  if (profile) {
+    profileText = `
+Here are the user's profile details. Use them if any question asks for their name, enrollment, or other personal details:
+- Full Name: ${profile.name || 'Not provided'}
+- Enrollment/Roll Number: ${profile.enrollment || 'Not provided'}`;
+    if (profile.customFields && profile.customFields.length > 0) {
+      profile.customFields.forEach(f => {
+        if (f.key) profileText += `\n- ${f.key}: ${f.value || 'Not provided'}`;
+      });
+    }
+  }
+
   // Helper to execute request with automatic key rotation on token / rate limit exhaustion
   async function runWithKeyFailover(requestCallback) {
     let attempts = 0;
