@@ -7,7 +7,7 @@
 
   [![Manifest V3](https://img.shields.io/badge/Manifest-V3-3b82f6?style=for-the-badge&logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/mv3/intro/)
   [![Microsoft Edge](https://img.shields.io/badge/Microsoft%20Edge-Supported-0078d7?style=for-the-badge&logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons)
-  [![Mistral AI](https://img.shields.io/badge/Mistral%20AI-Default%20Preset-f97316?style=for-the-badge&logo=openai&logoColor=white)](https://console.mistral.ai/)
+  [![Apple Foundation Models](https://img.shields.io/badge/Apple%20Foundation%20Models-Default%20Preset-111114?style=for-the-badge&logo=apple&logoColor=white)](#-4-multi-provider-engine-flexibility)
   [![Privacy](https://img.shields.io/badge/Privacy-100%25%20Local-10b981?style=for-the-badge&logo=shield&logoColor=white)](PRIVACY.md)
   [![License](https://img.shields.io/badge/License-MIT-8b5cf6?style=for-the-badge)](LICENSE)
 
@@ -60,10 +60,10 @@ Add multiple API keys (from different free accounts) separated by newlines or co
 
 | Provider | Default Model | Endpoint / Mode | Auth |
 | :--- | :--- | :--- | :--- |
-| **Mistral AI** *(Default)* | `ministral-3b-2512` | `https://api.mistral.ai/v1` | API Key (1-click link) |
+| **Apple Foundation Models** *(Default)* | `system` | `http://127.0.0.1:1976/v1` (`fm serve`) | None (On-device macOS) |
+| **Mistral AI** | `ministral-3b-2512` | `https://api.mistral.ai/v1` | API Key (1-click link) |
 | **Groq** | `llama-3.1-8b-instant` | `https://api.groq.com/openai/v1` | API Key |
 | **Google Gemini** | `gemini-2.5-flash` / `pro` | Google Generative Language API | API Key |
-| **Apple Foundation Models** | `system` | `http://127.0.0.1:1976/v1` (`fm serve`) | None (On-device macOS) |
 | **Local Ollama** | `qwen3:4b` | `http://localhost:11434/v1` | None (100% Offline) |
 | **Custom / Imported** | User-defined | Any OpenAI-compatible `/v1` endpoint | Optional |
 
@@ -103,8 +103,8 @@ Your credentials, API keys, and profile details stay strictly in your browser's 
 
 1. **Open the Extension**: Click the AutoFillAI icon in your browser toolbar.
 2. **Configure AI Settings**:
-   - Select your preferred provider (default: **Mistral AI**).
-   - Paste your API key(s) into the API key box (one per line for automatic backup failover).
+   - Select your preferred provider (default: **Apple Foundation Models** via `fm serve`, or choose **Mistral AI**, **Groq**, **Gemini**, or **Ollama**).
+   - For local Apple Intelligence on macOS, run `fm serve` in Terminal (no API key required). For cloud providers, paste your API key(s) into the API key box (one per line for automatic backup failover).
    - *(Optional)* Use **Copy AI Prompt** → **Import Provider** to add DeepSeek, OpenRouter, or any custom provider.
 3. **Configure Your Profile**:
    - In the **Profile** tab, enter your Full Name, Enrollment/Roll Number, and any custom fields.
