@@ -57,12 +57,15 @@ Add any OpenAI-compatible AI provider in seconds:
 Add multiple API keys (from different free accounts) separated by newlines or commas. If a key hits token or rate limits (HTTP 429 / quota exceeded), AutoFillAI automatically cycles to your backup key without interrupting your progress.
 
 ### 🌐 4. Multi-Provider Engine Flexibility
-- **Mistral AI (Free Tier — Default)**: Pre-configured with `ministral-3b-2512` and a 1-click link to grab a free key at [console.mistral.ai](https://console.mistral.ai/api-keys/).
-- **Groq (High-Speed Free Tier)**: Fast inference via `llama-3.1-8b-instant`.
-- **Google Gemini API (Free Tier)**: Direct integration with Gemini 2.5 Flash / Pro.
-- **Apple Foundation Models (Local macOS)**: On-device Apple Intelligence via `fm serve` on `http://127.0.0.1:1976/v1` (`system` model) with zero API keys and built-in local `Origin` header handling (`rules.json`).
-- **Local Ollama (100% Free & Offline)**: Connects to `http://localhost:11434/v1` (`qwen3:4b`, `llama3`, etc.) for completely offline, private solving.
-- **Custom & Imported Endpoints**: Compatible with any OpenAI-standard `/v1/chat/completions` endpoint.
+
+| Provider | Default Model | Endpoint / Mode | Auth |
+| :--- | :--- | :--- | :--- |
+| **Mistral AI** *(Default)* | `ministral-3b-2512` | `https://api.mistral.ai/v1` | API Key (1-click link) |
+| **Groq** | `llama-3.1-8b-instant` | `https://api.groq.com/openai/v1` | API Key |
+| **Google Gemini** | `gemini-2.5-flash` / `pro` | Google Generative Language API | API Key |
+| **Apple Foundation Models** | `system` | `http://127.0.0.1:1976/v1` (`fm serve`) | None (On-device macOS) |
+| **Local Ollama** | `qwen3:4b` | `http://localhost:11434/v1` | None (100% Offline) |
+| **Custom / Imported** | User-defined | Any OpenAI-compatible `/v1` endpoint | Optional |
 
 ### 🤖 5. Context-Aware AI Solver
 Submits all page questions together with a customizable solver prompt (pre-configured for Electronics & Communication Engineering / academic quizzes) and supports:
@@ -102,12 +105,30 @@ Your credentials, API keys, and profile details stay strictly in your browser's 
 2. **Configure AI Settings**:
    - Select your preferred provider (default: **Mistral AI**).
    - Paste your API key(s) into the API key box (one per line for automatic backup failover).
-   - *(Optional)* Use **Copy AI Prompt** $\rightarrow$ **Import Provider** to add DeepSeek, OpenRouter, or any custom provider.
+   - *(Optional)* Use **Copy AI Prompt** → **Import Provider** to add DeepSeek, OpenRouter, or any custom provider.
 3. **Configure Your Profile**:
    - In the **Profile** tab, enter your Full Name, Enrollment/Roll Number, and any custom fields.
 4. **Test Locally or Solve Live Forms**:
    - You can test immediately by opening [`test_form.html`](test_form.html) in your browser, or navigate to any online quiz/form (e.g., Google Forms).
    - Click **Solve and autofill questions** or **Autofill profile**.
+
+---
+
+## 📁 Project Structure
+
+```text
+Autofiller/
+├── manifest.json       # Manifest V3 configuration & permissions
+├── background.js       # Service worker: API routing, key failover & diagnostics
+├── content.js          # Page scanner, DOM extraction & sequential autofill
+├── popup.html / .js    # Extension popup UI, isolated provider slots & JSON importer
+├── popup.css           # Ink Dark design system & Geist Sans styling
+├── rules.json          # declarativeNetRequest rules for local fm serve Origin header
+├── fonts/              # Bundled Geist Sans (Regular, Medium, SemiBold)
+├── icons/              # Extension icons (16, 48, 128)
+├── store_assets/       # Promotional banner & UI screenshots
+└── test_form.html      # Built-in test form for local & certification verification
+```
 
 ---
 
