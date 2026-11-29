@@ -1,11 +1,11 @@
 <div align="center">
 
-  <img src="icons/icon128.png" alt="AutoFillAI Logo" width="100" height="100" style="border-radius: 20px; box-shadow: 0 0 25px rgba(6, 182, 212, 0.4);" />
+  <img src="icons/icon128.png" alt="AutoFillAI Logo" width="100" height="100" style="border-radius: 20px; box-shadow: 0 0 25px rgba(59, 130, 246, 0.35);" />
 
   # AutoFillAI
-  ### Intelligent Form Autofill & AI Quiz Solver for Microsoft Edge & Chrome
+  ### Intelligent Form Autofill & AI Quiz Solver for Microsoft Edge, Brave & Chrome
 
-  [![Manifest V3](https://img.shields.io/badge/Manifest-V3-06b6d4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/mv3/intro/)
+  [![Manifest V3](https://img.shields.io/badge/Manifest-V3-3b82f6?style=for-the-badge&logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/mv3/intro/)
   [![Microsoft Edge](https://img.shields.io/badge/Microsoft%20Edge-Supported-0078d7?style=for-the-badge&logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons)
   [![Mistral AI](https://img.shields.io/badge/Mistral%20AI-Default%20Preset-f97316?style=for-the-badge&logo=openai&logoColor=white)](https://console.mistral.ai/)
   [![Privacy](https://img.shields.io/badge/Privacy-100%25%20Local-10b981?style=for-the-badge&logo=shield&logoColor=white)](PRIVACY.md)
@@ -23,96 +23,75 @@
 
 ## 📌 Overview
 
-**AutoFillAI** is a high-speed, privacy-first browser extension designed to eliminate repetitive typing on online forms, surveys, and academic quizzes. Powered by advanced AI (featuring **Mistral AI** out-of-the-box, **Groq**, **Google Gemini**, and **Local Ollama**), AutoFillAI reads entire questions in full context, accurately identifies answers, and completes form elements on screen with a smooth sequential animation.
+**AutoFillAI** is a high-speed, privacy-first browser extension designed to eliminate repetitive typing on online forms, surveys, and academic quizzes. Featuring a clean **Ink Dark** interface with bundled **Geist Sans** typography, AutoFillAI reads entire questions in full context, accurately identifies answers, and fills form elements on screen with a smooth sequential animation.
 
-With built-in **Multi-Account API Key Failover**, you can configure multiple free API keys. If your primary key hits a token limit or rate limit (HTTP 429), AutoFillAI automatically switches to your backup key on the fly without interrupting your quiz!
+It supports **Mistral AI**, **Groq**, **Google Gemini**, **Apple Foundation Models** (on-device macOS `fm serve`), **Local Ollama**, and **one-click AI-generated provider imports** (such as DeepSeek, OpenRouter, Together, or vLLM) — each stored in its own isolated configuration slot.
+
+---
+
+## 📸 Interface Preview
+
+<div align="center">
+
+| Actions | AI Settings | Profile |
+| :---: | :---: | :---: |
+| <img src="store_assets/ui_actions.jpg" alt="Actions Tab" width="260" style="border-radius: 10px;" /> | <img src="store_assets/ui_ai_settings.jpg" alt="AI Settings Tab" width="260" style="border-radius: 10px;" /> | <img src="store_assets/ui_profile.png" alt="Profile Tab" width="260" style="border-radius: 10px;" /> |
+
+</div>
 
 ---
 
 ## 🌟 Key Features
 
 ### ⚡ 1. Actions-First Workflow
-Opens directly to the **Actions** tab for instant 1-click solving and autofilling without navigating through nested menus.
+Opens directly to the **Actions** tab for instant 1-click AI question solving, personal profile autofilling, or clearing/resetting form state without nested menus.
 
-### 🔄 2. Smart Multi-Key Auto Failover *(New)*
-Add multiple API keys (from different free accounts) separated by newlines or commas. If one key hits token limits or rate limits (HTTP 429 / quota exceeded), AutoFillAI automatically cycles to your backup key without interrupting your progress.
+### ✨ 2. Copy AI Prompt & Import Any Provider
+Add any OpenAI-compatible AI provider in seconds:
+- Click **Copy AI Prompt** to copy a ready-made setup prompt for ChatGPT, Claude, or DeepSeek.
+- Click **Import Provider** and paste the generated JSON (supports standard JSON as well as unquoted keys, single quotes, smart quotes, and trailing commas).
+- **Isolated Provider Slots**: Each built-in and imported provider keeps its own independent Base URL, Model ID, and API Key list — importing or editing one provider never overwrites another or alters your custom solver prompt.
+- Imported providers appear cleanly in the dropdown (`✨ DeepSeek`, etc.) and can be removed anytime with the inline **Delete** button.
 
-### 🚀 3. Mistral AI Default Preset
-Pre-configured with Mistral’s high-precision `ministral-3b-2512` model for fast, academic-grade reasoning. Includes a 1-click shortcut button to instantly grab a free API key from [console.mistral.ai](https://console.mistral.ai/api-keys/).
+### 🔄 3. Multi-Key Rotation & Auto Failover
+Add multiple API keys (from different free accounts) separated by newlines or commas. If a key hits token or rate limits (HTTP 429 / quota exceeded), AutoFillAI automatically cycles to your backup key without interrupting your progress.
 
-### 🤖 4. Context-Aware AI Solver
-Submits all page questions together so the AI understands full quiz context (ideal for technical subjects, cellular communication, microprocessors, engineering, etc.), maximizing accuracy on:
+### 🌐 4. Multi-Provider Engine Flexibility
+- **Mistral AI (Free Tier — Default)**: Pre-configured with `ministral-3b-2512` and a 1-click link to grab a free key at [console.mistral.ai](https://console.mistral.ai/api-keys/).
+- **Groq (High-Speed Free Tier)**: Fast inference via `llama-3.1-8b-instant`.
+- **Google Gemini API (Free Tier)**: Direct integration with Gemini 2.5 Flash / Pro.
+- **Apple Foundation Models (Local macOS)**: On-device Apple Intelligence via `fm serve` on `http://127.0.0.1:1976/v1` (`system` model) with zero API keys and built-in local `Origin` header handling (`rules.json`).
+- **Local Ollama (100% Free & Offline)**: Connects to `http://localhost:11434/v1` (`qwen3:4b`, `llama3`, etc.) for completely offline, private solving.
+- **Custom & Imported Endpoints**: Compatible with any OpenAI-standard `/v1/chat/completions` endpoint.
+
+### 🤖 5. Context-Aware AI Solver
+Submits all page questions together with a customizable solver prompt (pre-configured for Electronics & Communication Engineering / academic quizzes) and supports:
 - Radio buttons (Single Choice)
 - Checkboxes (Multiple Choice)
 - Dropdowns & Selection lists
 - Short-answer text fields & textareas
+- Multi-frame / iframe forms via `webNavigation`
 
-### 📋 5. Personal Profile Autofill
-Save your Full Name, Enrollment/Roll Number, and custom profile fields (Class, Department, Year, Email). AutoFillAI automatically detects matching fields across the webpage and fills them in one click.
+### 📋 6. Personal Profile Autofill
+Save your Full Name, Enrollment/Roll Number, and unlimited custom fields (e.g., Email, Section, Department). AutoFillAI detects matching inputs across the page and fills them in one click — no API key required.
 
-### 🌐 6. Multi-Provider Flexibility
-Choose the AI engine that fits your workflow:
-- **Mistral AI (Free Tier)**: Fast, accurate reasoning (`ministral-3b-2512`).
-- **Apple Foundation Models (Local macOS)**: Built-in Apple Intelligence via `fm serve` on `http://127.0.0.1:1976` (`system` model) with zero API keys, on-device execution, and built-in CSRF origin bypass.
-- **Groq Llama-3.1 (High-Speed Free Tier)**: Blazing fast response times (`llama-3.1-8b-instant`).
-- **Google Gemini API**: Direct connection via Gemini 2.5 Flash / Pro.
-- **Local Ollama (100% Free & Offline)**: Connects to `http://localhost:11434/v1` for completely offline, private solving with zero internet required.
-- **Custom Endpoints**: Compatible with any OpenAI-standard endpoint.
-
-### 🎨 7. Smooth Sequential Fill Animation
-Answers are highlighted and filled sequentially with a smooth 200ms delay, giving you clear visual confirmation of every answered question.
-
-### 🔒 8. 100% Client-Side Privacy
-Your credentials, API keys, and profile details stay strictly in your browser's private local storage (`chrome.storage.local`). No external developer servers, telemetry, or analytics are used.
-
----
-
-## 📸 Screenshots
-
-<div align="center">
-
-### 1. Actions & 1-Click AI Solver
-<img src="store_assets/screenshot1_actions.png" alt="Actions & AI Solver" width="85%" style="border-radius: 10px;" />
-
-<br /><br />
-
-### 2. Multi-Key Rotation & Auto Failover
-<img src="store_assets/screenshot2_multikey.png" alt="Multi-Key Auto Failover" width="85%" style="border-radius: 10px;" />
-
-<br /><br />
-
-### 3. Mistral AI Default Preset & 1-Click Key Setup
-<img src="store_assets/screenshot3_mistral.png" alt="Mistral AI Integration" width="85%" style="border-radius: 10px;" />
-
-<br /><br />
-
-### 4. Personal Profile & Custom Fields Autofill
-<img src="store_assets/screenshot4_profile.png" alt="Profile Autofill" width="85%" style="border-radius: 10px;" />
-
-<br /><br />
-
-### 5. Multi-Provider AI Engine Support
-<img src="store_assets/screenshot5_multiproviders.png" alt="Multi-Provider AI" width="85%" style="border-radius: 10px;" />
-
-</div>
+### 🔒 7. 100% Client-Side Privacy
+Your credentials, API keys, and profile details stay strictly in your browser's local storage (`chrome.storage.local`). No external developer servers, telemetry, or analytics are used.
 
 ---
 
 ## 🛠️ Installation Guide
 
-### Microsoft Edge:
-1. Download or clone this repository:
+### Microsoft Edge / Brave / Google Chrome (Unpacked):
+1. Clone or download this repository:
    ```bash
    git clone https://github.com/kuldeepsisodiya/AutoFillAI.git
    ```
-2. Open Microsoft Edge and navigate to `edge://extensions/`.
-3. Enable **Developer mode** using the toggle in the left sidebar.
-4. Click **Load unpacked** and select the `Autofiller` folder.
-
-### Google Chrome:
-1. Clone or download this repository.
-2. Open Google Chrome and navigate to `chrome://extensions/`.
-3. Enable **Developer mode** using the toggle in the top-right corner.
+2. Open your browser's extensions page:
+   - **Edge**: `edge://extensions/`
+   - **Brave**: `brave://extensions/`
+   - **Chrome**: `chrome://extensions/`
+3. Enable **Developer mode**.
 4. Click **Load unpacked** and select the `Autofiller` folder.
 
 ---
@@ -121,15 +100,14 @@ Your credentials, API keys, and profile details stay strictly in your browser's 
 
 1. **Open the Extension**: Click the AutoFillAI icon in your browser toolbar.
 2. **Configure AI Settings**:
-   - The default provider is **Mistral AI (Free Tier)**.
-   - Click the **"Get Free Mistral API Key"** button to open [console.mistral.ai/api-keys](https://console.mistral.ai/api-keys/) and generate your free key.
-   - Paste your key into the API Key box.
-   - *(Optional)* Paste backup keys on new lines for automatic failover (`⚡ 2 keys active`).
+   - Select your preferred provider (default: **Mistral AI**).
+   - Paste your API key(s) into the API key box (one per line for automatic backup failover).
+   - *(Optional)* Use **Copy AI Prompt** $\rightarrow$ **Import Provider** to add DeepSeek, OpenRouter, or any custom provider.
 3. **Configure Your Profile**:
-   - In the **Profile** tab, enter your Full Name, Enrollment/Roll number, and any custom fields (e.g., Section, Department).
-4. **Solve & Autofill**:
-   - Navigate to any quiz or form (such as Google Forms).
-   - Click the extension icon and hit **"Solve & Autofill Questions"** or **"Autofill Profile"**!
+   - In the **Profile** tab, enter your Full Name, Enrollment/Roll Number, and any custom fields.
+4. **Test Locally or Solve Live Forms**:
+   - You can test immediately by opening [`test_form.html`](test_form.html) in your browser, or navigate to any online quiz/form (e.g., Google Forms).
+   - Click **Solve and autofill questions** or **Autofill profile**.
 
 ---
 
@@ -137,13 +115,13 @@ Your credentials, API keys, and profile details stay strictly in your browser's 
 
 - AutoFillAI runs **entirely inside your browser**.
 - Your API keys and profile information are stored exclusively in `chrome.storage.local`.
-- External requests are made **only** directly between your browser and the AI provider API you configure.
+- External requests are made **only** directly between your browser and the AI provider endpoint you configure.
 - Read our full [Privacy Policy](PRIVACY.md).
 
 ---
 
 ## 👨‍💻 Author
 
-Developed with ❤️ by **[Kuldeep Sisoodiya](https://github.com/kuldeepsisodiya)**
+Developed with ❤️ by **[Kuldeep Sisodiya](https://github.com/kuldeepsisodiya)**
 
 If you found this project helpful, please consider giving it a ⭐ on GitHub!
