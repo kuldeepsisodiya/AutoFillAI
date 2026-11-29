@@ -710,6 +710,11 @@ textarea::placeholder {
   background-color: var(--bg-surface-raised);
 }
 
+.btn-delete-provider:hover {
+  color: #f87171 !important;
+  background-color: var(--semantic-error-subtle) !important;
+}
+
 /* Local AI Banner */
 .local-ai-banner {
   background-color: var(--bg-surface);

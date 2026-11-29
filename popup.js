@@ -1,18 +1,28 @@
-// DOM Elements
+// =============================================================================
+// AutoFillAI - Popup Controller
+// 100% Client-Side Privacy | Apple SF Pro Typography & Ink Dark Palette
+// =============================================================================
+
+// DOM Elements: Navigation & Status
 const tabButtons = document.querySelectorAll('.tab-btn');
 const tabPanes = document.querySelectorAll('.tab-pane');
 const statusIndicator = document.getElementById('status-indicator');
 const statusText = statusIndicator.querySelector('.status-text');
 const footerMessage = document.getElementById('footer-message');
 
+// DOM Elements: Profile Tab
 const inputName = document.getElementById('input-name');
 const inputEnrollment = document.getElementById('input-enrollment');
 const customFieldsList = document.getElementById('custom-fields-list');
 const btnAddField = document.getElementById('btn-add-field');
 
+// DOM Elements: AI Settings Tab
 const selectApiProvider = document.getElementById('select-api-provider');
+const btnDeleteProvider = document.getElementById('btn-delete-provider');
+const bannerAppleAi = document.getElementById('banner-apple-ai');
 const containerApiUrl = document.getElementById('container-api-url');
 const inputApiUrl = document.getElementById('input-api-url');
+const groupApiKey = document.getElementById('group-api-key') || document.querySelector('.form-group:has(#input-api-key)');
 const labelApiKey = document.getElementById('label-api-key');
 const hintApiKey = document.getElementById('hint-api-key');
 const inputApiKey = document.getElementById('input-api-key');
@@ -24,13 +34,15 @@ const selectModel = document.getElementById('select-model');
 const containerInputModel = document.getElementById('container-input-model');
 const inputModel = document.getElementById('input-model');
 const inputInstructions = document.getElementById('input-instructions');
+const btnCopyInstructions = document.getElementById('btn-copy-instructions');
 
+// DOM Elements: Action Buttons
 const btnFillProfile = document.getElementById('btn-fill-profile');
 const btnSolveQuestions = document.getElementById('btn-solve-questions');
 const btnClearForm = document.getElementById('btn-clear-form');
 const btnResetSettings = document.getElementById('btn-reset-settings');
 
-// Provider Import & Prompt Elements
+// DOM Elements: Import & Copy Prompt Drawer
 const btnCopyProviderPrompt = document.getElementById('btn-copy-provider-prompt');
 const textCopyPrompt = document.getElementById('text-copy-prompt');
 const btnImportProvider = document.getElementById('btn-import-provider');
@@ -39,7 +51,90 @@ const btnCloseImport = document.getElementById('btn-close-import');
 const inputImportJson = document.getElementById('input-import-json');
 const btnPasteClipboard = document.getElementById('btn-paste-clipboard');
 const btnApplyImport = document.getElementById('btn-apply-import');
-const btnCopyInstructions = document.getElementById('btn-copy-instructions');
+
+// =============================================================================
+// Built-in Providers Catalog
+// =============================================================================
+const BUILTIN_PROVIDERS = {
+  mistral: {
+    id: 'mistral',
+    name: 'Mistral AI (Free Tier)',
+    api_url: 'https://api.mistral.ai/v1',
+    model: 'ministral-3b-2512',
+    requiresKey: true,
+    keyLabel: 'Mistral API key',
+    keyPlaceholder: 'Enter Mistral API key(s) (1 per line for backup failover)',
+    getKeyUrl: 'https://console.mistral.ai/api-keys/',
+    getKeyText: 'Get free Mistral API key',
+    urlHint: 'Mistral base endpoint URL (https://api.mistral.ai/v1)',
+    modelHint: 'Specify Mistral model ID (e.g. ministral-3b-2512, mistral-small-latest)'
+  },
+  groq: {
+    id: 'groq',
+    name: 'Groq (High-Speed Free Tier)',
+    api_url: 'https://api.groq.com/openai/v1',
+    model: 'llama-3.1-8b-instant',
+    requiresKey: true,
+    keyLabel: 'Groq API key',
+    keyPlaceholder: 'Enter Groq API key(s) (1 per line for backup failover)',
+    getKeyUrl: 'https://console.groq.com/keys',
+    getKeyText: 'Get free Groq API key',
+    urlHint: 'Groq OpenAI-compatible endpoint URL',
+    modelHint: 'Specify Groq model ID (e.g. llama-3.1-8b-instant, mixtral-8x7b-32768)'
+  },
+  gemini: {
+    id: 'gemini',
+    name: 'Google Gemini API (Free Tier)',
+    api_url: '',
+    model: 'gemini-2.5-flash',
+    requiresKey: true,
+    keyLabel: 'Gemini API key',
+    keyPlaceholder: 'Enter Gemini API key(s) (1 per line for backup failover)',
+    getKeyUrl: 'https://aistudio.google.com/app/apikey',
+    getKeyText: 'Get free Gemini API key',
+    urlHint: '',
+    modelHint: ''
+  },
+  apple: {
+    id: 'apple',
+    name: 'Apple Foundation Models (Local fm serve)',
+    api_url: 'http://127.0.0.1:1976/v1',
+    model: 'system',
+    requiresKey: false,
+    keyLabel: '',
+    keyPlaceholder: '',
+    getKeyUrl: '',
+    getKeyText: '',
+    urlHint: 'Apple fm serve endpoint (e.g. http://127.0.0.1:1976/v1)',
+    modelHint: 'Apple FM model identifier (default: system, or pcc)'
+  },
+  ollama: {
+    id: 'ollama',
+    name: 'Local Ollama (Free & Offline)',
+    api_url: 'http://localhost:11434/v1',
+    model: 'qwen3:4b',
+    requiresKey: false,
+    keyLabel: '',
+    keyPlaceholder: '',
+    getKeyUrl: '',
+    getKeyText: '',
+    urlHint: 'Default local Ollama server address (http://localhost:11434/v1)',
+    modelHint: 'Enter your downloaded local model name (e.g., qwen3:4b, llama3, mistral)'
+  },
+  custom: {
+    id: 'custom',
+    name: 'Custom Endpoint (Manual)',
+    api_url: 'https://api.groq.com/openai/v1',
+    model: 'llama-3.1-8b-instant',
+    requiresKey: true,
+    keyLabel: 'API Key / Token',
+    keyPlaceholder: 'Enter API key(s) (Leave blank if not required)',
+    getKeyUrl: 'https://console.groq.com/keys',
+    getKeyText: 'Get API key',
+    urlHint: 'The base endpoint URL (e.g. https://api.deepseek.com/v1)',
+    modelHint: 'Specify the exact model ID for the custom provider'
+  }
+};
 
 // Template prompt for generating custom provider config with AI
 const AI_PROVIDER_SETUP_PROMPT = `Generate an API provider JSON configuration for the AutoFillAI browser extension. The extension connects to any OpenAI-compatible endpoint or Google Gemini.
@@ -54,12 +149,18 @@ Return ONLY a valid JSON object matching this schema:
   "instructions": "You are an expert tutor. Answer accurately."
 }`;
 
-// State Variables
+// Application State
 let customFields = [];
 let isPasswordMasked = true;
-let customProviderName = '';
+let currentProviderId = 'mistral';
+let providersConfig = {};
+let customProviders = [];
 
-// Utility: Parse multi-line or comma-separated API keys
+// =============================================================================
+// Helper Utilities
+// =============================================================================
+
+// Parse multi-line or comma-separated API keys
 function parseApiKeys(keyString) {
   if (!keyString) return [];
   return keyString
@@ -83,327 +184,322 @@ function updateKeysBadge(activeKeyIndex = 0) {
     badgeKeysCount.style.display = 'inline-flex';
     badgeKeysCount.className = 'keys-count-badge multiple';
     const currentActiveNum = (activeKeyIndex % keys.length) + 1;
-    badgeKeysCount.textContent = `⚡ ${keys.length} keys (Key #${currentActiveNum} active)`;
+    badgeKeysCount.textContent = `⚡ ${keys.length} keys (#${currentActiveNum} active)`;
     badgeKeysCount.title = 'Automatic failover enabled: rotates to next key if quota or rate limit is hit';
   }
 }
 
-// Initialize Extension Popup
-document.addEventListener('DOMContentLoaded', async () => {
-  // 1. Tab Switching Logic
-  tabButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const targetTab = btn.getAttribute('data-tab');
-      
-      tabButtons.forEach(b => b.classList.remove('active'));
-      tabPanes.forEach(p => p.classList.remove('active'));
-      
-      btn.classList.add('active');
-      document.getElementById(`tab-${targetTab}`).classList.add('active');
+// Get user-facing display name for provider
+function getProviderDisplayName(providerId) {
+  if (BUILTIN_PROVIDERS[providerId]) {
+    return BUILTIN_PROVIDERS[providerId].name;
+  }
+  const custom = customProviders.find(p => p.id === providerId);
+  if (custom && custom.name) return custom.name;
+  return providerId;
+}
+
+// Rebuild the <select id="select-api-provider"> options
+function rebuildProviderDropdown(selectedId) {
+  selectApiProvider.innerHTML = '';
+
+  // Built-in standard options
+  Object.keys(BUILTIN_PROVIDERS).forEach(id => {
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = BUILTIN_PROVIDERS[id].name;
+    selectApiProvider.appendChild(opt);
+  });
+
+  // Custom imported options
+  if (customProviders && customProviders.length > 0) {
+    customProviders.forEach(cp => {
+      const opt = document.createElement('option');
+      opt.value = cp.id;
+      opt.textContent = `✨ ${cp.name || cp.id}`;
+      selectApiProvider.appendChild(opt);
     });
-  });
+  }
 
-  // 2. Password Toggle for API Key Textarea
-  btnTogglePassword.addEventListener('click', () => {
-    isPasswordMasked = !isPasswordMasked;
-    inputApiKey.style.webkitTextSecurity = isPasswordMasked ? 'disc' : 'none';
-    btnTogglePassword.querySelector('svg').style.color = isPasswordMasked ? 'var(--text-muted)' : 'var(--accent-cyan)';
-    btnTogglePassword.setAttribute('title', isPasswordMasked ? 'Show API keys' : 'Hide API keys');
-  });
+  selectApiProvider.value = selectedId;
+}
 
-  // 2b. Tappable link to get API Key (opens new tab in Edge/Chrome)
-  if (linkGetApiKey) {
-    linkGetApiKey.addEventListener('click', (e) => {
-      e.preventDefault();
-      const url = linkGetApiKey.href;
-      if (chrome.tabs && chrome.tabs.create) {
-        chrome.tabs.create({ url });
+// Save active form values into the currently active provider's memory slot
+function saveCurrentProviderSlot() {
+  if (!currentProviderId) return;
+
+  const activeModel = (currentProviderId === 'gemini') 
+    ? selectModel.value 
+    : inputModel.value.trim();
+
+  const slotData = {
+    id: currentProviderId,
+    name: getProviderDisplayName(currentProviderId),
+    api_url: inputApiUrl.value.trim(),
+    model: activeModel,
+    api_key: inputApiKey.value.trim()
+  };
+
+  providersConfig[currentProviderId] = slotData;
+
+  // If it's a custom provider, keep the customProviders array synced
+  const customIdx = customProviders.findIndex(p => p.id === currentProviderId);
+  if (customIdx !== -1) {
+    customProviders[customIdx] = { ...customProviders[customIdx], ...slotData };
+  }
+}
+
+// Load a provider's slot values into the UI input fields
+function loadProviderSlot(providerId) {
+  currentProviderId = providerId;
+  const isCustomImport = customProviders.some(p => p.id === providerId);
+  const builtin = BUILTIN_PROVIDERS[providerId];
+  const saved = providersConfig[providerId] || (isCustomImport ? customProviders.find(p => p.id === providerId) : null);
+
+  // 1. Base URL
+  if (providerId === 'gemini') {
+    inputApiUrl.value = '';
+  } else {
+    inputApiUrl.value = (saved && saved.api_url !== undefined) 
+      ? saved.api_url 
+      : (builtin ? builtin.api_url : 'https://api.openai.com/v1');
+  }
+
+  // 2. Model
+  if (providerId === 'gemini') {
+    selectModel.value = (saved && saved.model) ? saved.model : 'gemini-2.5-flash';
+  } else {
+    inputModel.value = (saved && saved.model) 
+      ? saved.model 
+      : (builtin ? builtin.model : 'gpt-4o-mini');
+  }
+
+  // 3. API Key
+  inputApiKey.value = (saved && saved.api_key !== undefined) ? saved.api_key : '';
+
+  // 4. Update UI visibility and hints
+  updateApiProviderUI(providerId);
+  updateKeysBadge();
+}
+
+// Update UI elements visibility, hints, and labels based on provider
+function updateApiProviderUI(providerId) {
+  const isCustomImport = customProviders.some(p => p.id === providerId);
+  const builtin = BUILTIN_PROVIDERS[providerId];
+  const targetGroupApiKey = groupApiKey || (labelApiKey ? labelApiKey.closest('.form-group') : null);
+
+  // Toggle Apple local banner
+  if (bannerAppleAi) {
+    bannerAppleAi.style.display = (providerId === 'apple') ? 'flex' : 'none';
+  }
+
+  // Toggle Delete Provider button (visible only for custom imported providers)
+  if (btnDeleteProvider) {
+    btnDeleteProvider.style.display = isCustomImport ? 'inline-flex' : 'none';
+  }
+
+  if (providerId === 'gemini') {
+    containerApiUrl.style.display = 'none';
+    containerInputModel.style.display = 'none';
+    containerSelectModel.style.display = 'block';
+
+    if (targetGroupApiKey) targetGroupApiKey.style.display = 'block';
+    if (labelApiKey) labelApiKey.textContent = 'Gemini API key';
+    if (hintApiKey) hintApiKey.textContent = 'Add multiple keys (1 per line) for auto-failover';
+    if (inputApiKey) inputApiKey.placeholder = 'Enter Gemini API key(s)';
+
+    if (linkGetApiKey) {
+      linkGetApiKey.href = 'https://aistudio.google.com/app/apikey';
+      const textSpan = linkGetApiKey.querySelector('span');
+      if (textSpan) textSpan.textContent = 'Get free Gemini API key';
+      linkGetApiKey.style.display = 'inline-flex';
+    }
+  } else if (providerId === 'apple' || providerId === 'ollama') {
+    containerApiUrl.style.display = 'block';
+    containerInputModel.style.display = 'block';
+    containerSelectModel.style.display = 'none';
+
+    // Local providers do not need API keys
+    if (targetGroupApiKey) targetGroupApiKey.style.display = 'none';
+    if (badgeKeysCount) badgeKeysCount.style.display = 'none';
+    if (linkGetApiKey) linkGetApiKey.style.display = 'none';
+
+    if (builtin) {
+      const urlHint = containerApiUrl.querySelector('.field-hint');
+      if (urlHint) urlHint.textContent = builtin.urlHint;
+      const modelHint = containerInputModel.querySelector('.field-hint');
+      if (modelHint) modelHint.textContent = builtin.modelHint;
+    }
+  } else {
+    // OpenAI-compatible providers (Mistral, Groq, Custom, or Imported)
+    containerApiUrl.style.display = 'block';
+    containerInputModel.style.display = 'block';
+    containerSelectModel.style.display = 'none';
+
+    if (targetGroupApiKey) targetGroupApiKey.style.display = 'block';
+
+    const providerName = getProviderDisplayName(providerId);
+    if (labelApiKey) labelApiKey.textContent = `${providerName} API key`;
+    if (hintApiKey) hintApiKey.textContent = 'Add backup keys on separate lines for automatic failover';
+    if (inputApiKey) inputApiKey.placeholder = `Enter ${providerName} API key(s) (1 per line)`;
+
+    if (linkGetApiKey) {
+      if (builtin && builtin.getKeyUrl) {
+        linkGetApiKey.href = builtin.getKeyUrl;
+        const textSpan = linkGetApiKey.querySelector('span');
+        if (textSpan) textSpan.textContent = builtin.getKeyText;
+        linkGetApiKey.style.display = 'inline-flex';
       } else {
-        window.open(url, '_blank');
+        linkGetApiKey.style.display = 'none';
       }
-    });
+    }
+
+    const urlHint = containerApiUrl.querySelector('.field-hint');
+    if (urlHint) {
+      urlHint.textContent = (builtin && builtin.urlHint) 
+        ? builtin.urlHint 
+        : `${providerName} base endpoint URL (e.g. https://api.deepseek.com/v1)`;
+    }
+    const modelHint = containerInputModel.querySelector('.field-hint');
+    if (modelHint) {
+      modelHint.textContent = (builtin && builtin.modelHint) 
+        ? builtin.modelHint 
+        : `Specify model identifier for ${providerName}`;
+    }
   }
+}
 
-  // 3. API Provider Change Logic
-  selectApiProvider.addEventListener('change', () => {
-    updateApiProviderUI(selectApiProvider.value);
-    saveAISettings();
-  });
+// =============================================================================
+// Resilient Multi-Stage JSON Parser (Manifest V3 Safe, Zero eval)
+// =============================================================================
+function parseProviderConfig(raw) {
+  if (!raw || typeof raw !== 'string') throw new Error('Empty input');
+  let s = raw.trim();
 
-  // 4. Load Saved Settings
-  await loadSettings();
+  // Strip markdown code fences (e.g. ```json ... ```)
+  s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  const braceMatch = s.match(/\{[\s\S]*\}/);
+  if (braceMatch) s = braceMatch[0];
 
-  // 5. Save Settings Automatically on Change
-  [inputName, inputEnrollment].forEach(input => {
-    input.addEventListener('input', debounce(() => saveProfile(), 500));
-  });
+  // Stage 1: Native JSON.parse
+  try {
+    return JSON.parse(s);
+  } catch (e1) {}
 
-  inputApiKey.addEventListener('input', () => updateKeysBadge());
+  // Stage 2: Normalization for common AI paste quirks
+  let cleaned = s;
+  // Replace smart quotes
+  cleaned = cleaned.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, '"');
+  // Remove single line and multiline comments
+  cleaned = cleaned.replace(/\/\/[^\r\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  // Replace single-quoted string values/keys with double quotes
+  cleaned = cleaned.replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, '"$1"');
+  // Quote unquoted object keys: { name: "DeepSeek" } -> { "name": "DeepSeek" }
+  cleaned = cleaned.replace(/([{,]\s*)([a-zA-Z0-9_$-]+)\s*:/g, '$1"$2":');
+  // Remove trailing commas before closing braces/brackets
+  cleaned = cleaned.replace(/,\s*([}\]])/g, '$1');
 
-  [inputApiKey, selectModel, inputModel, inputApiUrl, inputInstructions].forEach(input => {
-    input.addEventListener('input', debounce(() => saveAISettings(), 500));
-  });
+  try {
+    return JSON.parse(cleaned);
+  } catch (e2) {}
 
-  // 6. Add Custom Field
-  btnAddField.addEventListener('click', () => {
-    createCustomFieldRow('', '');
-    saveProfile();
-  });
+  // Stage 3: Fallback Regex Extraction (Handles YAML-like, markdown lists, or broken JSON)
+  const result = {};
+  const extractField = (patterns) => {
+    for (const pat of patterns) {
+      const match = raw.match(pat);
+      if (match && match[1]) return match[1].trim();
+    }
+    return '';
+  };
 
-  // 7. Action Triggers
-  btnFillProfile.addEventListener('click', handleFillProfile);
-  btnSolveQuestions.addEventListener('click', handleSolveQuestions);
-  btnClearForm.addEventListener('click', handleClearForm);
-  btnResetSettings.addEventListener('click', handleResetSettings);
+  result.name = extractField([
+    /(?:["']?name["']?\s*[:=]\s*["']?([^"'\r\n,]+)["']?)/i,
+    /(?:provider(?:\s*name)?\s*[:=]\s*["']?([^"'\r\n,]+)["']?)/i
+  ]);
+  result.api_url = extractField([
+    /(?:["']?(?:api_url|url|endpoint|base_url)["']?\s*[:=]\s*["']?([^"'\r\n,\s]+)["']?)/i
+  ]);
+  result.model = extractField([
+    /(?:["']?(?:model|model_name|model_id)["']?\s*[:=]\s*["']?([^"'\r\n,]+)["']?)/i
+  ]);
+  result.api_key = extractField([
+    /(?:["']?(?:api_key|key|token)["']?\s*[:=]\s*["']?([^"'\r\n,]+)["']?)/i
+  ]);
+  result.instructions = extractField([
+    /(?:["']?(?:instructions|prompt|system_prompt)["']?\s*[:=]\s*["']([^"'\r\n]+)["']?)/i
+  ]);
 
-  // 8. Copy AI Provider Prompt
-  if (btnCopyProviderPrompt) {
-    btnCopyProviderPrompt.addEventListener('click', () => {
-      navigator.clipboard.writeText(AI_PROVIDER_SETUP_PROMPT).then(() => {
-        if (textCopyPrompt) {
-          const original = textCopyPrompt.textContent;
-          textCopyPrompt.textContent = '✓ Copied!';
-          setTimeout(() => { textCopyPrompt.textContent = original; }, 2000);
-        }
-        showStatus('Prompt Copied', 'success');
-        updateFooterMessage('Paste prompt into ChatGPT/Claude to generate provider JSON.');
-      }).catch(err => {
-        console.error('Failed to copy prompt:', err);
-      });
-    });
-  }
+  if (result.name || result.api_url || result.model) return result;
+  throw new Error('Could not parse configuration. Please check your JSON syntax.');
+}
 
-  // 8b. Copy Custom Solver Instructions
-  if (btnCopyInstructions) {
-    btnCopyInstructions.addEventListener('click', () => {
-      const text = inputInstructions.value.trim();
-      if (text) {
-        navigator.clipboard.writeText(text).then(() => {
-          showStatus('Prompt Copied', 'success');
-          updateFooterMessage('Solver instructions copied to clipboard.');
-        }).catch(err => console.error(err));
-      }
-    });
-  }
+// =============================================================================
+// Settings Persistence & Loading
+// =============================================================================
 
-  // 9. Import Provider Panel Toggle
-  if (btnImportProvider && panelImportProvider) {
-    btnImportProvider.addEventListener('click', () => {
-      const isVisible = panelImportProvider.style.display !== 'none';
-      panelImportProvider.style.display = isVisible ? 'none' : 'flex';
-      if (!isVisible && inputImportJson) {
-        inputImportJson.focus();
-      }
-    });
-  }
-
-  if (btnCloseImport && panelImportProvider) {
-    btnCloseImport.addEventListener('click', () => {
-      panelImportProvider.style.display = 'none';
-    });
-  }
-
-  // 10. Paste Clipboard into Import Textarea
-  if (btnPasteClipboard && inputImportJson) {
-    btnPasteClipboard.addEventListener('click', async () => {
-      try {
-        const text = await navigator.clipboard.readText();
-        if (text) {
-          inputImportJson.value = text;
-          inputImportJson.focus();
-        }
-      } catch (err) {
-        inputImportJson.focus();
-      }
-    });
-  }
-
-  // 11. Apply Imported Configuration
-  if (btnApplyImport) {
-    btnApplyImport.addEventListener('click', handleApplyImport);
-  }
-});
-
-// Load Settings from chrome.storage.local
 async function loadSettings() {
   try {
     const settings = await chrome.storage.local.get([
-      'name', 'enrollment', 'api_key', 'model', 'instructions', 'custom_fields',
-      'api_provider', 'api_url', 'custom_model', 'active_key_index', 'custom_provider_name'
+      'name', 'enrollment', 'custom_fields',
+      'api_provider', 'providers_config', 'custom_providers',
+      'api_key', 'api_url', 'model', 'custom_model', 'instructions', 'active_key_index'
     ]);
 
+    // 1. Profile Data
     inputName.value = settings.name || '';
     inputEnrollment.value = settings.enrollment || '';
-    inputApiKey.value = settings.api_key || '';
-    updateKeysBadge(settings.active_key_index || 0);
-
-    const provider = settings.api_provider || 'mistral';
-    selectApiProvider.value = provider;
-
-    customProviderName = settings.custom_provider_name || '';
-    const customOption = selectApiProvider.querySelector('option[value="custom"]');
-    if (customOption && customProviderName) {
-      customOption.textContent = `Custom (${customProviderName})`;
-    }
-
-    let defaultApiUrl = 'https://api.mistral.ai/v1';
-    let defaultModel = 'ministral-3b-2512';
-    if (provider === 'apple') {
-      defaultApiUrl = 'http://127.0.0.1:1976/v1';
-      defaultModel = 'system';
-    } else if (provider === 'custom') {
-      defaultApiUrl = 'https://api.groq.com/openai/v1';
-      defaultModel = 'llama-3.1-8b-instant';
-    } else if (provider === 'ollama') {
-      defaultApiUrl = 'http://localhost:11434/v1';
-      defaultModel = 'qwen3:4b';
-    }
-
-    inputApiUrl.value = settings.api_url || defaultApiUrl;
-    inputModel.value = settings.custom_model || defaultModel;
-    selectModel.value = settings.model || 'gemini-2.5-flash';
-    inputInstructions.value = settings.instructions || `You are an expert professor in Electronics and Communication Engineering.
-Analyze and solve each quiz question based on standard B.Tech ECE curriculum concepts (e.g. mobile networks, cellular communication, signals & systems, embedded systems, microprocessors). 
-Be highly accurate, select the most academically correct option, and write precise, correct text answers.`;
-    
-    updateApiProviderUI(selectApiProvider.value);
-
     customFieldsList.innerHTML = '';
     customFields = settings.custom_fields || [];
     customFields.forEach(field => {
       createCustomFieldRow(field.key, field.value);
     });
+
+    // 2. Custom Solver Instructions
+    inputInstructions.value = settings.instructions || `You are an expert tutor. Analyze each question in context and select the most accurate answer.`;
+
+    // 3. Providers State
+    customProviders = settings.custom_providers || [];
+    providersConfig = settings.providers_config || {};
+
+    // Migrate legacy single-slot configuration if providers_config is empty
+    if (Object.keys(providersConfig).length === 0) {
+      providersConfig.mistral = {
+        id: 'mistral',
+        name: BUILTIN_PROVIDERS.mistral.name,
+        api_url: 'https://api.mistral.ai/v1',
+        model: 'ministral-3b-2512',
+        api_key: settings.api_key || ''
+      };
+      if (settings.api_provider === 'groq') {
+        providersConfig.groq = {
+          id: 'groq',
+          name: BUILTIN_PROVIDERS.groq.name,
+          api_url: settings.api_url || 'https://api.groq.com/openai/v1',
+          model: settings.custom_model || 'llama-3.1-8b-instant',
+          api_key: settings.api_key || ''
+        };
+      }
+    }
+
+    currentProviderId = settings.api_provider || 'mistral';
+    
+    // Check if currentProviderId is valid, fallback to mistral
+    const isValid = BUILTIN_PROVIDERS[currentProviderId] || customProviders.some(p => p.id === currentProviderId);
+    if (!isValid) currentProviderId = 'mistral';
+
+    // 4. Rebuild Dropdown & Load Slot
+    rebuildProviderDropdown(currentProviderId);
+    loadProviderSlot(currentProviderId);
+    updateKeysBadge(settings.active_key_index || 0);
+
   } catch (error) {
     console.error('Error loading settings:', error);
     showStatus('Error loading configs', 'error');
   }
 }
 
-// Toggle UI display depending on Provider (Mistral vs Apple vs Gemini vs Ollama vs Custom)
-function updateApiProviderUI(provider) {
-  const apiKeyGroup = labelApiKey.closest('.form-group');
-  const bannerAppleAi = document.getElementById('banner-apple-ai');
-  if (bannerAppleAi) {
-    bannerAppleAi.style.display = (provider === 'apple') ? 'flex' : 'none';
-  }
-  
-  if (provider === 'mistral') {
-    containerApiUrl.style.display = 'block';
-    containerInputModel.style.display = 'block';
-    containerSelectModel.style.display = 'none';
-    
-    if (apiKeyGroup) apiKeyGroup.style.display = 'flex';
-    labelApiKey.textContent = 'Mistral API Key';
-    hintApiKey.textContent = 'Add multiple keys (1 per line) to auto-switch on token limits';
-    inputApiKey.placeholder = 'Enter Mistral API key(s) (1 per line for backup keys)';
-    updateKeysBadge();
-
-    if (linkGetApiKey) {
-      linkGetApiKey.href = 'https://console.mistral.ai/api-keys/';
-      const textSpan = linkGetApiKey.querySelector('span');
-      if (textSpan) textSpan.textContent = 'Get Free Mistral API Key';
-      linkGetApiKey.style.display = 'inline-flex';
-    }
-    
-    // Prefill Mistral endpoint & model if switching from another provider's defaults
-    if (!inputApiUrl.value.trim() || inputApiUrl.value.includes('groq.com') || inputApiUrl.value.includes('localhost') || inputApiUrl.value.includes('127.0.0.1')) {
-      inputApiUrl.value = 'https://api.mistral.ai/v1';
-    }
-    if (!inputModel.value.trim() || inputModel.value === 'llama-3.1-8b-instant' || inputModel.value === 'qwen3:4b' || inputModel.value === 'llama3' || inputModel.value === 'system' || inputModel.value === 'pcc') {
-      inputModel.value = 'ministral-3b-2512';
-    }
-    
-    containerApiUrl.querySelector('.field-hint').textContent = 'Mistral base endpoint URL (https://api.mistral.ai/v1)';
-    containerInputModel.querySelector('.field-hint').textContent = 'Specify Mistral model ID (e.g. ministral-3b-2512, mistral-small-latest)';
-  } else if (provider === 'apple') {
-    containerApiUrl.style.display = 'block';
-    containerInputModel.style.display = 'block';
-    containerSelectModel.style.display = 'none';
-
-    // Apple Foundation Models runs locally on macOS via 'fm serve' without API keys
-    if (apiKeyGroup) apiKeyGroup.style.display = 'none';
-    if (badgeKeysCount) badgeKeysCount.style.display = 'none';
-    if (linkGetApiKey) linkGetApiKey.style.display = 'none';
-
-    // Prefill default Apple FM details
-    if (!inputApiUrl.value.trim() || inputApiUrl.value.includes('groq.com') || inputApiUrl.value.includes('mistral.ai') || inputApiUrl.value.includes('localhost:11434')) {
-      inputApiUrl.value = 'http://127.0.0.1:1976/v1';
-    }
-    if (!inputModel.value.trim() || inputModel.value === 'ministral-3b-2512' || inputModel.value === 'llama-3.1-8b-instant' || inputModel.value === 'qwen3:4b') {
-      inputModel.value = 'system';
-    }
-
-    containerApiUrl.querySelector('.field-hint').textContent = 'Apple fm serve endpoint (e.g. http://127.0.0.1:1976/v1)';
-    containerInputModel.querySelector('.field-hint').textContent = 'Apple FM model identifier (default: system, or pcc)';
-  } else if (provider === 'ollama') {
-    containerApiUrl.style.display = 'block';
-    containerInputModel.style.display = 'block';
-    containerSelectModel.style.display = 'none';
-    
-    // Hide API key since Ollama runs locally without keys
-    if (apiKeyGroup) apiKeyGroup.style.display = 'none';
-    if (badgeKeysCount) badgeKeysCount.style.display = 'none';
-    if (linkGetApiKey) linkGetApiKey.style.display = 'none';
-    
-    // Prefill default Ollama details if empty
-    if (!inputApiUrl.value.trim() || inputApiUrl.value.includes('api.openai.com') || inputApiUrl.value.includes('groq.com') || inputApiUrl.value.includes('mistral.ai') || inputApiUrl.value.includes('127.0.0.1:1976')) {
-      inputApiUrl.value = 'http://localhost:11434/v1';
-    }
-    if (!inputModel.value.trim() || inputModel.value.includes('gemini') || inputModel.value === 'llama-3.1-8b-instant' || inputModel.value === 'ministral-3b-2512' || inputModel.value === 'system' || inputModel.value === 'pcc') {
-      inputModel.value = 'qwen3:4b';
-    }
-    
-    containerApiUrl.querySelector('.field-hint').textContent = 'Default local Ollama server address';
-    containerInputModel.querySelector('.field-hint').textContent = 'Enter your downloaded local model name (e.g., llama3, mistral, phi3)';
-  } else if (provider === 'custom') {
-    containerApiUrl.style.display = 'block';
-    containerInputModel.style.display = 'block';
-    containerSelectModel.style.display = 'none';
-    
-    if (apiKeyGroup) apiKeyGroup.style.display = 'flex';
-    labelApiKey.textContent = 'API Key / Token';
-    hintApiKey.textContent = 'Add multiple keys (1 per line) to auto-switch on rate limits';
-    inputApiKey.placeholder = 'Enter custom/Groq API key(s) (Leave blank if not required)';
-    updateKeysBadge();
-
-    if (linkGetApiKey) {
-      linkGetApiKey.href = 'https://console.groq.com/keys';
-      const textSpan = linkGetApiKey.querySelector('span');
-      if (textSpan) textSpan.textContent = 'Get Free Groq API Key';
-      linkGetApiKey.style.display = 'inline-flex';
-    }
-    
-    // Prefill default Custom/Groq details if empty or set to local Ollama / Mistral
-    if (!inputApiUrl.value.trim() || inputApiUrl.value.includes('localhost') || inputApiUrl.value.includes('127.0.0.1') || inputApiUrl.value.includes('mistral.ai')) {
-      inputApiUrl.value = 'https://api.groq.com/openai/v1';
-    }
-    if (!inputModel.value.trim() || inputModel.value === 'qwen3:4b' || inputModel.value === 'llama3' || inputModel.value === 'ministral-3b-2512' || inputModel.value === 'system' || inputModel.value === 'pcc') {
-      inputModel.value = 'llama-3.1-8b-instant';
-    }
-    
-    containerApiUrl.querySelector('.field-hint').textContent = 'The base endpoint URL (e.g. https://api.groq.com/openai/v1 or http://127.0.0.1:1976)';
-    containerInputModel.querySelector('.field-hint').textContent = 'Specify the exact model ID for the custom provider';
-  } else {
-    containerApiUrl.style.display = 'none';
-    containerInputModel.style.display = 'none';
-    containerSelectModel.style.display = 'block';
-    
-    if (apiKeyGroup) apiKeyGroup.style.display = 'flex';
-    labelApiKey.textContent = 'Gemini API Key';
-    hintApiKey.textContent = 'Add multiple keys (1 per line) to auto-switch on quota limits';
-    inputApiKey.placeholder = 'Enter Gemini API key(s)';
-    updateKeysBadge();
-
-    if (linkGetApiKey) {
-      linkGetApiKey.href = 'https://aistudio.google.com/app/apikey';
-      const textSpan = linkGetApiKey.querySelector('span');
-      if (textSpan) textSpan.textContent = 'Get Free Gemini API Key';
-      linkGetApiKey.style.display = 'inline-flex';
-    }
-  }
-}
-
-// Save Profile Config
+// Save Profile
 function saveProfile() {
   const fields = [];
   const rows = customFieldsList.querySelectorAll('.custom-field-row');
@@ -425,11 +521,14 @@ function saveProfile() {
   });
 }
 
-// Save AI Config
+// Save AI Settings (including isolated per-provider slot)
 function saveAISettings() {
+  saveCurrentProviderSlot();
+
   chrome.storage.local.set({
-    api_provider: selectApiProvider.value,
-    custom_provider_name: customProviderName,
+    api_provider: currentProviderId,
+    providers_config: providersConfig,
+    custom_providers: customProviders,
     api_url: inputApiUrl.value.trim(),
     api_key: inputApiKey.value.trim(),
     model: selectModel.value,
@@ -440,101 +539,268 @@ function saveAISettings() {
   });
 }
 
-// Parse and Apply AI-Generated Provider Configuration JSON
-function handleApplyImport() {
+// =============================================================================
+// Import & Provider Handlers
+// =============================================================================
+
+// Apply Imported Provider Configuration
+async function handleApplyImport() {
   if (!inputImportJson) return;
   const rawInput = inputImportJson.value.trim();
   if (!rawInput) {
     showStatus('Empty Config', 'error');
-    updateFooterMessage('Please paste valid provider JSON first.');
+    updateFooterMessage('Please paste provider JSON first.');
     return;
   }
 
   try {
-    // Strip markdown code fences if present (e.g. ```json ... ```)
-    let cleaned = rawInput.replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
-    
-    // Extract first JSON object block if surrounded by explanatory text
-    const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-      cleaned = jsonMatch[0];
-    }
-
-    const config = JSON.parse(cleaned);
+    const config = parseProviderConfig(rawInput);
 
     if (!config.api_url && !config.model && !config.name) {
-      throw new Error('Config must contain at least "api_url" and "model".');
+      throw new Error('Config must contain at least "name", "api_url", or "model".');
     }
 
-    const providerName = config.name || 'Custom';
-    customProviderName = providerName;
+    const providerName = config.name || 'Custom AI';
+    
+    // Save current active slot before switching
+    saveCurrentProviderSlot();
 
-    // Detect provider type
-    let providerType = 'custom';
-    if (config.api_provider) {
-      const p = String(config.api_provider).toLowerCase();
-      if (['gemini', 'mistral', 'apple', 'ollama', 'custom'].includes(p)) {
-        providerType = p;
-      }
-    }
+    // Generate unique ID for this imported provider
+    const safeName = providerName.toLowerCase().replace(/[^a-z0-9_-]/g, '_').substring(0, 20);
+    const newId = `${safeName}_${Date.now().toString().slice(-4)}`;
 
-    selectApiProvider.value = providerType;
+    const newProviderEntry = {
+      id: newId,
+      name: providerName,
+      api_url: config.api_url || 'https://api.openai.com/v1',
+      model: config.model || 'gpt-4o-mini',
+      api_key: config.api_key || ''
+    };
 
-    // Update label on custom option
-    const customOption = selectApiProvider.querySelector('option[value="custom"]');
-    if (customOption) {
-      customOption.textContent = providerType === 'custom' && providerName !== 'Custom' 
-        ? `Custom (${providerName})` 
-        : 'Custom API (e.g. Groq Free Tier)';
-    }
+    // Store in custom providers and providers config
+    customProviders.push(newProviderEntry);
+    providersConfig[newId] = { ...newProviderEntry };
 
-    if (config.api_url) {
-      inputApiUrl.value = String(config.api_url).trim();
-    }
-    if (config.model) {
-      if (providerType === 'gemini') {
-        selectModel.value = String(config.model).trim();
-      } else {
-        inputModel.value = String(config.model).trim();
-      }
-    }
-    if (config.api_key) {
-      inputApiKey.value = String(config.api_key).trim();
-      updateKeysBadge();
-    }
     if (config.instructions) {
       inputInstructions.value = String(config.instructions).trim();
     }
 
-    // Refresh UI for provider
-    updateApiProviderUI(selectApiProvider.value);
+    // Switch to the newly imported provider
+    currentProviderId = newId;
+    rebuildProviderDropdown(newId);
+    loadProviderSlot(newId);
 
-    // Save imported settings
-    chrome.storage.local.set({
-      api_provider: selectApiProvider.value,
-      custom_provider_name: customProviderName,
-      api_url: inputApiUrl.value.trim(),
-      api_key: inputApiKey.value.trim(),
-      model: selectModel.value,
-      custom_model: inputModel.value.trim(),
+    // Save to storage
+    await chrome.storage.local.set({
+      api_provider: newId,
+      providers_config: providersConfig,
+      custom_providers: customProviders,
+      api_url: newProviderEntry.api_url,
+      api_key: newProviderEntry.api_key,
+      custom_model: newProviderEntry.model,
       instructions: inputInstructions.value.trim()
-    }, () => {
-      showStatus('Provider Imported', 'success');
-      updateFooterMessage(`Successfully imported ${providerName}!`);
-      if (panelImportProvider) {
-        panelImportProvider.style.display = 'none';
-      }
-      inputImportJson.value = '';
     });
+
+    showStatus('Provider Imported', 'success');
+    updateFooterMessage(`Successfully imported ${providerName}!`);
+
+    if (panelImportProvider) panelImportProvider.style.display = 'none';
+    inputImportJson.value = '';
 
   } catch (err) {
     console.error('Import parse error:', err);
-    showStatus('Invalid JSON', 'error');
-    updateFooterMessage('Invalid JSON format. Check syntax and try again.');
+    showStatus('Invalid Format', 'error');
+    updateFooterMessage(err.message || 'Check JSON formatting and try again.');
   }
 }
 
-// Create Dynamic Custom Field Row
+// Delete Selected Custom Provider
+async function handleDeleteCustomProvider() {
+  const isCustomImport = customProviders.some(p => p.id === currentProviderId);
+  if (!isCustomImport) return;
+
+  const targetName = getProviderDisplayName(currentProviderId);
+  if (!confirm(`Are you sure you want to delete "${targetName}"?`)) return;
+
+  // Remove from arrays and map
+  customProviders = customProviders.filter(p => p.id !== currentProviderId);
+  delete providersConfig[currentProviderId];
+
+  // Revert to mistral
+  currentProviderId = 'mistral';
+  rebuildProviderDropdown('mistral');
+  loadProviderSlot('mistral');
+
+  await chrome.storage.local.set({
+    api_provider: 'mistral',
+    providers_config: providersConfig,
+    custom_providers: customProviders
+  });
+
+  saveAISettings();
+  showStatus('Provider Deleted', 'success');
+  updateFooterMessage(`Deleted ${targetName}. Reverted to Mistral AI.`);
+}
+
+// =============================================================================
+// DOM & Event Initialization
+// =============================================================================
+document.addEventListener('DOMContentLoaded', async () => {
+  // 1. Tab Switching Logic
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetTab = btn.getAttribute('data-tab');
+      
+      tabButtons.forEach(b => b.classList.remove('active'));
+      tabPanes.forEach(p => p.classList.remove('active'));
+      
+      btn.classList.add('active');
+      const targetPane = document.getElementById(`tab-${targetTab}`);
+      if (targetPane) targetPane.classList.add('active');
+    });
+  });
+
+  // 2. Password Toggle for API Key Textarea
+  if (btnTogglePassword) {
+    btnTogglePassword.addEventListener('click', () => {
+      isPasswordMasked = !isPasswordMasked;
+      inputApiKey.style.webkitTextSecurity = isPasswordMasked ? 'disc' : 'none';
+      btnTogglePassword.querySelector('svg').style.color = isPasswordMasked ? 'var(--text-muted)' : 'var(--accent-cyan)';
+      btnTogglePassword.setAttribute('title', isPasswordMasked ? 'Show API keys' : 'Hide API keys');
+    });
+  }
+
+  // 3. Tappable Link to Get API Key
+  if (linkGetApiKey) {
+    linkGetApiKey.addEventListener('click', (e) => {
+      e.preventDefault();
+      const url = linkGetApiKey.href;
+      if (chrome.tabs && chrome.tabs.create) {
+        chrome.tabs.create({ url });
+      } else {
+        window.open(url, '_blank');
+      }
+    });
+  }
+
+  // 4. API Provider Change Logic (with clean slot saving)
+  if (selectApiProvider) {
+    selectApiProvider.addEventListener('change', () => {
+      saveCurrentProviderSlot();
+      loadProviderSlot(selectApiProvider.value);
+      saveAISettings();
+    });
+  }
+
+  // 5. Delete Custom Provider Button
+  if (btnDeleteProvider) {
+    btnDeleteProvider.addEventListener('click', handleDeleteCustomProvider);
+  }
+
+  // 6. Copy AI Provider Prompt
+  if (btnCopyProviderPrompt) {
+    btnCopyProviderPrompt.addEventListener('click', () => {
+      navigator.clipboard.writeText(AI_PROVIDER_SETUP_PROMPT).then(() => {
+        if (textCopyPrompt) {
+          const original = textCopyPrompt.textContent;
+          textCopyPrompt.textContent = '✓ Copied!';
+          setTimeout(() => { textCopyPrompt.textContent = original; }, 2000);
+        }
+        showStatus('Prompt Copied', 'success');
+        updateFooterMessage('Paste prompt into ChatGPT/Claude to generate provider JSON.');
+      }).catch(err => {
+        console.error('Failed to copy prompt:', err);
+      });
+    });
+  }
+
+  // 7. Copy Custom Solver Instructions
+  if (btnCopyInstructions && inputInstructions) {
+    btnCopyInstructions.addEventListener('click', () => {
+      const text = inputInstructions.value.trim();
+      if (text) {
+        navigator.clipboard.writeText(text).then(() => {
+          showStatus('Prompt Copied', 'success');
+          updateFooterMessage('Solver instructions copied to clipboard.');
+        }).catch(err => console.error(err));
+      }
+    });
+  }
+
+  // 8. Import Provider Panel Toggle
+  if (btnImportProvider && panelImportProvider) {
+    btnImportProvider.addEventListener('click', () => {
+      const isVisible = panelImportProvider.style.display !== 'none';
+      panelImportProvider.style.display = isVisible ? 'none' : 'flex';
+      if (!isVisible && inputImportJson) {
+        inputImportJson.focus();
+      }
+    });
+  }
+
+  if (btnCloseImport && panelImportProvider) {
+    btnCloseImport.addEventListener('click', () => {
+      panelImportProvider.style.display = 'none';
+    });
+  }
+
+  // 9. Paste Clipboard into Import Textarea
+  if (btnPasteClipboard && inputImportJson) {
+    btnPasteClipboard.addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          inputImportJson.value = text;
+          inputImportJson.focus();
+        }
+      } catch (err) {
+        inputImportJson.focus();
+      }
+    });
+  }
+
+  // 10. Apply Imported Configuration
+  if (btnApplyImport) {
+    btnApplyImport.addEventListener('click', handleApplyImport);
+  }
+
+  // 11. Add Custom Field in Profile
+  if (btnAddField) {
+    btnAddField.addEventListener('click', () => {
+      createCustomFieldRow('', '');
+      saveProfile();
+    });
+  }
+
+  // 12. Main Action Triggers
+  if (btnFillProfile) btnFillProfile.addEventListener('click', handleFillProfile);
+  if (btnSolveQuestions) btnSolveQuestions.addEventListener('click', handleSolveQuestions);
+  if (btnClearForm) btnClearForm.addEventListener('click', handleClearForm);
+  if (btnResetSettings) btnResetSettings.addEventListener('click', handleResetSettings);
+
+  // 13. Auto-Save Listeners
+  [inputName, inputEnrollment].forEach(input => {
+    if (input) input.addEventListener('input', debounce(() => saveProfile(), 500));
+  });
+
+  if (inputApiKey) {
+    inputApiKey.addEventListener('input', () => {
+      updateKeysBadge();
+      debounce(() => saveAISettings(), 500)();
+    });
+  }
+
+  [selectModel, inputModel, inputApiUrl, inputInstructions].forEach(input => {
+    if (input) input.addEventListener('input', debounce(() => saveAISettings(), 500));
+  });
+
+  // 14. Initial Load
+  await loadSettings();
+});
+
+// =============================================================================
+// Profile Custom Field Elements
+// =============================================================================
 function createCustomFieldRow(key = '', val = '') {
   const row = document.createElement('div');
   row.className = 'custom-field-row';
@@ -562,7 +828,6 @@ function createCustomFieldRow(key = '', val = '') {
   row.appendChild(removeBtn);
   customFieldsList.appendChild(row);
 
-  // Attach Event Listeners
   [keyInput, valInput].forEach(input => {
     input.addEventListener('input', debounce(() => saveProfile(), 500));
   });
@@ -573,7 +838,10 @@ function createCustomFieldRow(key = '', val = '') {
   });
 }
 
-// Action handlers
+// =============================================================================
+// Actions: Fill Profile, Solve Questions, Clear Form, Reset
+// =============================================================================
+
 async function handleFillProfile() {
   const settings = await chrome.storage.local.get(['name', 'enrollment', 'custom_fields']);
   const hasCustom = settings.custom_fields && settings.custom_fields.some(f => f.key && f.value);
@@ -593,7 +861,7 @@ async function handleFillProfile() {
       updateFooterMessage(`Successfully filled ${response.filledCount} fields.`);
     } else {
       showStatus('No Fields Matched', 'error');
-      updateFooterMessage('No matching profile inputs (Name, Roll No) detected on this page.');
+      updateFooterMessage('No matching profile inputs detected on this page.');
     }
   } else {
     showStatus('Fill Failed', 'error');
@@ -604,17 +872,17 @@ async function handleFillProfile() {
 }
 
 async function handleSolveQuestions() {
-  // Check if API Key is configured for Gemini or Mistral
-  const settings = await chrome.storage.local.get(['api_key', 'api_provider', 'api_url']);
-  const provider = settings.api_provider || 'mistral';
-  const keys = parseApiKeys(settings.api_key);
-  
-  if ((provider === 'gemini' || provider === 'mistral') && keys.length === 0) {
+  // Check if API Key is required for the active provider
+  const requiresKey = currentProviderId !== 'apple' && currentProviderId !== 'ollama';
+  const keys = parseApiKeys(inputApiKey.value);
+
+  if (requiresKey && keys.length === 0) {
+    const providerName = getProviderDisplayName(currentProviderId);
     showStatus('API Key Required', 'error');
-    updateFooterMessage(`Please enter your ${provider === 'mistral' ? 'Mistral' : 'Gemini'} API Key in AI Settings.`);
-    // Switch to Settings tab
+    updateFooterMessage(`Please enter your ${providerName} API key in AI Settings.`);
     const settingsTabBtn = document.querySelector('.tab-btn[data-tab="ai-settings"]');
     if (settingsTabBtn) settingsTabBtn.click();
+    if (inputApiKey) inputApiKey.focus();
     return;
   }
 
@@ -627,7 +895,7 @@ async function handleSolveQuestions() {
       showStatus('Form Filled', 'success');
       updateFooterMessage(`Solved and filled ${response.filledCount} questions.`);
     } else {
-      showStatus('AI Solve Failed', 'error');
+      showStatus('Solve Failed', 'error');
       updateFooterMessage(response.error || 'Check extension background logs.');
     }
   }
@@ -656,7 +924,7 @@ async function handleResetSettings() {
   }
 }
 
-// Utility: Send message to content script in the active tab (broadcast to all frames)
+// Utility: Send message to content script in the active tab (broadcasts across all frames)
 async function sendMessageToActiveTab(message) {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -674,34 +942,35 @@ async function sendMessageToActiveTab(message) {
     }
 
     // Get all frames in the tab
-    const frames = await chrome.webNavigation.getAllFrames({ tabId: tab.id });
+    let frames = [];
+    try {
+      frames = await chrome.webNavigation.getAllFrames({ tabId: tab.id });
+    } catch (e) {
+      frames = [];
+    }
+
     if (!frames || frames.length === 0) {
-      // Fallback to sending only to the main frame if webNavigation fails
       const response = await chrome.tabs.sendMessage(tab.id, message);
       return response;
     }
 
-    // Send the message to all frames in parallel and collect promises
+    // Send the message to all frames in parallel and collect responses
     const promises = frames.map(async (frame) => {
       try {
         const response = await chrome.tabs.sendMessage(tab.id, message, { frameId: frame.frameId });
         return response;
       } catch (err) {
-        // Catch connection errors for frames that might not have the script injected
         return null;
       }
     });
 
     const results = await Promise.all(promises);
-    
-    // Filter out null/undefined results and aggregate
     const activeResults = results.filter(r => r !== null && r !== undefined);
     
     if (activeResults.length === 0) {
       throw new Error('Could not connect to the page. Please refresh the page.');
     }
 
-    // Aggregate successful answers
     const successResponses = activeResults.filter(r => r.success);
     
     if (successResponses.length > 0) {
@@ -718,7 +987,6 @@ async function sendMessageToActiveTab(message) {
         clearedCount: totalCleared
       };
     } else {
-      // Find if there is a more descriptive error than "No questions..."
       const nonDefaultError = activeResults.find(r => r.error && !r.error.includes('No questions'));
       const errorMsg = nonDefaultError ? nonDefaultError.error : (activeResults[0]?.error || 'No questions or form fields detected.');
       return {

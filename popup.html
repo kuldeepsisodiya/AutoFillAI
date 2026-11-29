@@ -111,13 +111,20 @@
         </div>
 
         <div class="form-group" id="container-api-provider">
-          <label for="select-api-provider">API provider</label>
+          <div class="label-with-action">
+            <label for="select-api-provider">API provider</label>
+            <button type="button" class="btn-copy-inline btn-delete-provider" id="btn-delete-provider" style="display: none;" title="Delete this imported provider">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              <span>Delete</span>
+            </button>
+          </div>
           <select id="select-api-provider">
             <option value="mistral" selected>Mistral AI (Free Tier)</option>
-            <option value="apple">Apple Foundation Models (Local fm serve)</option>
-            <option value="custom">Custom API (e.g. Groq Free Tier)</option>
-            <option value="ollama">Local Ollama (Free & Offline)</option>
+            <option value="groq">Groq (High-Speed Free Tier)</option>
             <option value="gemini">Google Gemini API (Free Tier)</option>
+            <option value="apple">Apple Foundation Models (Local fm serve)</option>
+            <option value="ollama">Local Ollama (Free & Offline)</option>
+            <option value="custom">Custom Endpoint (Manual)</option>
           </select>
         </div>
 

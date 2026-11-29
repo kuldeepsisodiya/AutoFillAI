@@ -90,7 +90,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     handleGeminiCall(message.payload)
       .then(response => sendResponse(response))
       .catch(error => {
-        console.error('Gemini API request failed:', error);
+        console.error('AutoFillAI API request error:', error);
         sendResponse({ success: false, error: error.message });
       });
     return true; // Keep the message channel open for async sendResponse
@@ -138,44 +138,50 @@ function isRateLimitOrQuotaError(error) {
 async function handleGeminiCall({ questions, model, instructions, profile }) {
   // Retrieve settings
   const storage = await chrome.storage.local.get([
-    'api_key', 'api_provider', 'api_url', 'custom_model', 'active_key_index'
+    'api_key', 'api_provider', 'api_url', 'custom_model', 'active_key_index',
+    'providers_config', 'custom_providers'
   ]);
   const apiProvider = storage.api_provider || 'mistral';
-  const apiKeys = parseApiKeys(storage.api_key);
-  const apiBaseUrl = storage.api_url || (apiProvider === 'mistral' ? 'https://api.mistral.ai/v1' : (apiProvider === 'apple' ? 'http://127.0.0.1:1976/v1' : (apiProvider === 'ollama' ? 'http://localhost:11434/v1' : '')));
 
-  // Check API Key
-  const isOpenAICompatible = apiProvider === 'custom' || apiProvider === 'ollama' || apiProvider === 'mistral' || apiProvider === 'apple';
-  if ((apiProvider === 'gemini' || apiProvider === 'mistral') && apiKeys.length === 0) {
-    throw new Error(`${apiProvider === 'mistral' ? 'Mistral' : 'Gemini'} API Key is missing. Please set it in the extension popup settings.`);
+  // 1. Resolve provider configuration from providers_config or custom_providers
+  const providersConfig = storage.providers_config || {};
+  let currentConfig = providersConfig[apiProvider];
+
+  if (!currentConfig && storage.custom_providers) {
+    currentConfig = storage.custom_providers.find(p => p.id === apiProvider);
   }
 
-  // Key pool for rotation (for Ollama or Apple FM, a blank key is sufficient)
-  const keyPool = apiKeys.length > 0 ? apiKeys : [''];
-  let currentKeyIndex = (storage.active_key_index || 0) % keyPool.length;
-
-  // Construct user profile context text if present
-  let profileText = '';
-  if (profile) {
-    profileText = `
-Here are the user's profile details. Use them if any question asks for their name, enrollment, or other personal details:
-- Full Name: ${profile.name || 'Not provided'}
-- Enrollment/Roll Number: ${profile.enrollment || 'Not provided'}`;
-    if (profile.customFields && profile.customFields.length > 0) {
-      profile.customFields.forEach(f => {
-        if (f.key) profileText += `\n- ${f.key}: ${f.value || 'Not provided'}`;
-      });
+  // 2. Built-in fallback values if specific slot not yet saved
+  if (!currentConfig) {
+    if (apiProvider === 'mistral') {
+      currentConfig = { api_url: 'https://api.mistral.ai/v1', model: 'ministral-3b-2512', api_key: storage.api_key };
+    } else if (apiProvider === 'groq') {
+      currentConfig = { api_url: 'https://api.groq.com/openai/v1', model: 'llama-3.1-8b-instant', api_key: storage.api_key };
+    } else if (apiProvider === 'apple') {
+      currentConfig = { api_url: 'http://127.0.0.1:1976/v1', model: 'system', api_key: '' };
+    } else if (apiProvider === 'ollama') {
+      currentConfig = { api_url: 'http://localhost:11434/v1', model: 'qwen3:4b', api_key: '' };
+    } else if (apiProvider === 'gemini') {
+      currentConfig = { api_url: '', model: 'gemini-2.5-flash', api_key: storage.api_key };
+    } else {
+      currentConfig = { api_url: storage.api_url, model: storage.custom_model || 'llama-3.1-8b-instant', api_key: storage.api_key };
     }
   }
 
-  let fallbackModel = 'ministral-3b-2512';
-  if (apiProvider === 'mistral') fallbackModel = 'ministral-3b-2512';
-  else if (apiProvider === 'apple') fallbackModel = 'system';
-  else if (apiProvider === 'gemini') fallbackModel = 'gemini-2.5-flash';
-  else if (apiProvider === 'ollama') fallbackModel = 'qwen3:4b';
-  else if (apiProvider === 'custom') fallbackModel = 'llama-3.1-8b-instant';
+  const rawKey = currentConfig.api_key !== undefined ? currentConfig.api_key : storage.api_key;
+  const apiKeys = parseApiKeys(rawKey);
+  const apiBaseUrl = (currentConfig.api_url || storage.api_url || '').trim();
+  const targetModel = (currentConfig.model || storage.custom_model || model || 'ministral-3b-2512').trim();
 
-  const targetModel = isOpenAICompatible ? (storage.custom_model || fallbackModel) : (model || fallbackModel);
+  // Any provider other than Google Gemini uses OpenAI-compatible chat completions
+  const isOpenAICompatible = apiProvider !== 'gemini';
+
+  // Check API Key for providers requiring authentication
+  const requiresKey = apiProvider !== 'apple' && apiProvider !== 'ollama';
+  if (requiresKey && apiKeys.length === 0) {
+    const providerName = currentConfig.name || (apiProvider === 'mistral' ? 'Mistral' : (apiProvider === 'groq' ? 'Groq' : (apiProvider === 'gemini' ? 'Gemini' : 'Custom')));
+    throw new Error(`${providerName} API Key is missing. Please enter your API key in AI Settings.`);
+  }
 
   // Helper to execute request with automatic key rotation on token / rate limit exhaustion
   async function runWithKeyFailover(requestCallback) {
@@ -412,11 +418,23 @@ Provide the correct answers matching the JSON schema. Remember, for index-based 
     }
   } catch (e) {}
 
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: headers,
-    body: JSON.stringify(payload)
-  });
+  let response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(payload)
+    });
+  } catch (fetchErr) {
+    console.error(`AutoFillAI [${apiProvider}] connection error:`, fetchErr);
+    let hint = '';
+    if (url.includes('localhost') || url.includes('127.0.0.1')) {
+      hint = ' Please ensure your local AI server (Ollama / Apple fm serve) is running.';
+    } else {
+      hint = ' Please check your internet connection and verify the endpoint URL in AI Settings.';
+    }
+    throw new Error(`Connection failed to ${apiProvider} (${url}): ${fetchErr.message}.${hint}`);
+  }
 
   if (!response.ok) {
     const errorText = await response.text();
