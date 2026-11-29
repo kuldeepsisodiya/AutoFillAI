@@ -30,9 +30,34 @@ const btnSolveQuestions = document.getElementById('btn-solve-questions');
 const btnClearForm = document.getElementById('btn-clear-form');
 const btnResetSettings = document.getElementById('btn-reset-settings');
 
+// Provider Import & Prompt Elements
+const btnCopyProviderPrompt = document.getElementById('btn-copy-provider-prompt');
+const textCopyPrompt = document.getElementById('text-copy-prompt');
+const btnImportProvider = document.getElementById('btn-import-provider');
+const panelImportProvider = document.getElementById('panel-import-provider');
+const btnCloseImport = document.getElementById('btn-close-import');
+const inputImportJson = document.getElementById('input-import-json');
+const btnPasteClipboard = document.getElementById('btn-paste-clipboard');
+const btnApplyImport = document.getElementById('btn-apply-import');
+const btnCopyInstructions = document.getElementById('btn-copy-instructions');
+
+// Template prompt for generating custom provider config with AI
+const AI_PROVIDER_SETUP_PROMPT = `Generate an API provider JSON configuration for the AutoFillAI browser extension. The extension connects to any OpenAI-compatible endpoint or Google Gemini.
+Target Provider: [Specify Provider Name, e.g. DeepSeek, OpenRouter, Groq, Together, Ollama, LM Studio, vLLM]
+
+Return ONLY a valid JSON object matching this schema:
+{
+  "name": "Provider Name",
+  "api_provider": "custom",
+  "api_url": "https://api.example.com/v1",
+  "model": "exact-model-identifier",
+  "instructions": "You are an expert tutor. Answer accurately."
+}`;
+
 // State Variables
 let customFields = [];
 let isPasswordMasked = true;
+let customProviderName = '';
 
 // Utility: Parse multi-line or comma-separated API keys
 function parseApiKeys(keyString) {
@@ -130,6 +155,73 @@ document.addEventListener('DOMContentLoaded', async () => {
   btnSolveQuestions.addEventListener('click', handleSolveQuestions);
   btnClearForm.addEventListener('click', handleClearForm);
   btnResetSettings.addEventListener('click', handleResetSettings);
+
+  // 8. Copy AI Provider Prompt
+  if (btnCopyProviderPrompt) {
+    btnCopyProviderPrompt.addEventListener('click', () => {
+      navigator.clipboard.writeText(AI_PROVIDER_SETUP_PROMPT).then(() => {
+        if (textCopyPrompt) {
+          const original = textCopyPrompt.textContent;
+          textCopyPrompt.textContent = '✓ Copied!';
+          setTimeout(() => { textCopyPrompt.textContent = original; }, 2000);
+        }
+        showStatus('Prompt Copied', 'success');
+        updateFooterMessage('Paste prompt into ChatGPT/Claude to generate provider JSON.');
+      }).catch(err => {
+        console.error('Failed to copy prompt:', err);
+      });
+    });
+  }
+
+  // 8b. Copy Custom Solver Instructions
+  if (btnCopyInstructions) {
+    btnCopyInstructions.addEventListener('click', () => {
+      const text = inputInstructions.value.trim();
+      if (text) {
+        navigator.clipboard.writeText(text).then(() => {
+          showStatus('Prompt Copied', 'success');
+          updateFooterMessage('Solver instructions copied to clipboard.');
+        }).catch(err => console.error(err));
+      }
+    });
+  }
+
+  // 9. Import Provider Panel Toggle
+  if (btnImportProvider && panelImportProvider) {
+    btnImportProvider.addEventListener('click', () => {
+      const isVisible = panelImportProvider.style.display !== 'none';
+      panelImportProvider.style.display = isVisible ? 'none' : 'flex';
+      if (!isVisible && inputImportJson) {
+        inputImportJson.focus();
+      }
+    });
+  }
+
+  if (btnCloseImport && panelImportProvider) {
+    btnCloseImport.addEventListener('click', () => {
+      panelImportProvider.style.display = 'none';
+    });
+  }
+
+  // 10. Paste Clipboard into Import Textarea
+  if (btnPasteClipboard && inputImportJson) {
+    btnPasteClipboard.addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          inputImportJson.value = text;
+          inputImportJson.focus();
+        }
+      } catch (err) {
+        inputImportJson.focus();
+      }
+    });
+  }
+
+  // 11. Apply Imported Configuration
+  if (btnApplyImport) {
+    btnApplyImport.addEventListener('click', handleApplyImport);
+  }
 });
 
 // Load Settings from chrome.storage.local
@@ -137,7 +229,7 @@ async function loadSettings() {
   try {
     const settings = await chrome.storage.local.get([
       'name', 'enrollment', 'api_key', 'model', 'instructions', 'custom_fields',
-      'api_provider', 'api_url', 'custom_model', 'active_key_index'
+      'api_provider', 'api_url', 'custom_model', 'active_key_index', 'custom_provider_name'
     ]);
 
     inputName.value = settings.name || '';
@@ -147,6 +239,12 @@ async function loadSettings() {
 
     const provider = settings.api_provider || 'mistral';
     selectApiProvider.value = provider;
+
+    customProviderName = settings.custom_provider_name || '';
+    const customOption = selectApiProvider.querySelector('option[value="custom"]');
+    if (customOption && customProviderName) {
+      customOption.textContent = `Custom (${customProviderName})`;
+    }
 
     let defaultApiUrl = 'https://api.mistral.ai/v1';
     let defaultModel = 'ministral-3b-2512';
@@ -331,6 +429,7 @@ function saveProfile() {
 function saveAISettings() {
   chrome.storage.local.set({
     api_provider: selectApiProvider.value,
+    custom_provider_name: customProviderName,
     api_url: inputApiUrl.value.trim(),
     api_key: inputApiKey.value.trim(),
     model: selectModel.value,
@@ -339,6 +438,100 @@ function saveAISettings() {
   }, () => {
     showStatus('Settings Saved', 'success');
   });
+}
+
+// Parse and Apply AI-Generated Provider Configuration JSON
+function handleApplyImport() {
+  if (!inputImportJson) return;
+  const rawInput = inputImportJson.value.trim();
+  if (!rawInput) {
+    showStatus('Empty Config', 'error');
+    updateFooterMessage('Please paste valid provider JSON first.');
+    return;
+  }
+
+  try {
+    // Strip markdown code fences if present (e.g. ```json ... ```)
+    let cleaned = rawInput.replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
+    
+    // Extract first JSON object block if surrounded by explanatory text
+    const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      cleaned = jsonMatch[0];
+    }
+
+    const config = JSON.parse(cleaned);
+
+    if (!config.api_url && !config.model && !config.name) {
+      throw new Error('Config must contain at least "api_url" and "model".');
+    }
+
+    const providerName = config.name || 'Custom';
+    customProviderName = providerName;
+
+    // Detect provider type
+    let providerType = 'custom';
+    if (config.api_provider) {
+      const p = String(config.api_provider).toLowerCase();
+      if (['gemini', 'mistral', 'apple', 'ollama', 'custom'].includes(p)) {
+        providerType = p;
+      }
+    }
+
+    selectApiProvider.value = providerType;
+
+    // Update label on custom option
+    const customOption = selectApiProvider.querySelector('option[value="custom"]');
+    if (customOption) {
+      customOption.textContent = providerType === 'custom' && providerName !== 'Custom' 
+        ? `Custom (${providerName})` 
+        : 'Custom API (e.g. Groq Free Tier)';
+    }
+
+    if (config.api_url) {
+      inputApiUrl.value = String(config.api_url).trim();
+    }
+    if (config.model) {
+      if (providerType === 'gemini') {
+        selectModel.value = String(config.model).trim();
+      } else {
+        inputModel.value = String(config.model).trim();
+      }
+    }
+    if (config.api_key) {
+      inputApiKey.value = String(config.api_key).trim();
+      updateKeysBadge();
+    }
+    if (config.instructions) {
+      inputInstructions.value = String(config.instructions).trim();
+    }
+
+    // Refresh UI for provider
+    updateApiProviderUI(selectApiProvider.value);
+
+    // Save imported settings
+    chrome.storage.local.set({
+      api_provider: selectApiProvider.value,
+      custom_provider_name: customProviderName,
+      api_url: inputApiUrl.value.trim(),
+      api_key: inputApiKey.value.trim(),
+      model: selectModel.value,
+      custom_model: inputModel.value.trim(),
+      instructions: inputInstructions.value.trim()
+    }, () => {
+      showStatus('Provider Imported', 'success');
+      updateFooterMessage(`Successfully imported ${providerName}!`);
+      if (panelImportProvider) {
+        panelImportProvider.style.display = 'none';
+      }
+      inputImportJson.value = '';
+    });
+
+  } catch (err) {
+    console.error('Import parse error:', err);
+    showStatus('Invalid JSON', 'error');
+    updateFooterMessage('Invalid JSON format. Check syntax and try again.');
+  }
 }
 
 // Create Dynamic Custom Field Row
