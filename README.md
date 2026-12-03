@@ -6,7 +6,7 @@
   ### Intelligent Form Autofill & AI Quiz Solver for Microsoft Edge, Brave & Chrome
 
   [![Manifest V3](https://img.shields.io/badge/Manifest-V3-3b82f6?style=for-the-badge&logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/mv3/intro/)
-  [![Microsoft Edge](https://img.shields.io/badge/Microsoft%20Edge-Supported-0078d7?style=for-the-badge&logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons)
+  [![Microsoft Edge](https://img.shields.io/badge/Microsoft%20Edge-Get%20from%20Edge%20Add--ons-0078d7?style=for-the-badge&logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/autofillai/dkhpipkcibombmbepbjgkpidiehngakc)
   [![Apple Foundation Models](https://img.shields.io/badge/Apple%20Foundation%20Models-Default%20Preset-111114?style=for-the-badge&logo=apple&logoColor=white)](#-4-multi-provider-engine-flexibility)
   [![Privacy](https://img.shields.io/badge/Privacy-100%25%20Local-10b981?style=for-the-badge&logo=shield&logoColor=white)](PRIVACY.md)
   [![License](https://img.shields.io/badge/License-MIT-8b5cf6?style=for-the-badge)](LICENSE)
@@ -84,6 +84,9 @@ Your credentials, API keys, and profile details stay strictly in your browser's 
 ---
 
 ## 🛠️ Installation Guide
+
+### Official Store Install (Recommended):
+- **[Install AutoFillAI from Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/autofillai/dkhpipkcibombmbepbjgkpidiehngakc)** — 1-click install for Microsoft Edge.
 
 ### Microsoft Edge / Brave / Google Chrome (Unpacked):
 1. Clone or download this repository:
